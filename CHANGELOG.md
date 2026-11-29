@@ -1,5 +1,8 @@
 # Changelog
 
+## 3.4.0
+- Robot sprzątający: `map_entity` – prawdziwa mapa w 3D (ściany wyciągnięte w górę, kolory pokoi, robot 3D w miejscu z mapy, kręcący się lidar, fala podczas sprzątania, powolny obrót). Opcje `wall_color`, `wall_height`, `map_rotate`.
+
 ## 3.3.0
 - `device: heat_pump` – pompa ciepła: wentylator jednostki zewnętrznej (prędkość z `compressor_entity` lub `power_entity`), wydmuch zimnego/ciepłego powietrza, odszranianie (szron, para, kapanie), rury, moduł z zasobnikiem CWU, kaloryfer (grzanie/chłodzenie), kran; temperatura zewnętrzna, zasilanie, CWU, COP.
 - `device: ac` – klimatyzacja ścienna: klapka (swing), nawiew zależny od `fan_mode`, chłodzenie / grzanie / osuszanie / wentylacja / utrzymywanie temperatury, termometr pokojowy, wilgotność.

@@ -6,7 +6,7 @@
  * styl (kolory i układ typowe dla marek – bez logo) i etap (pranie, para, płukanie, wirowanie, suszenie...).
  * Obrazek zmienia się tylko przy zmianie etapu, więc animacja nie zaczyna się od nowa przy każdej aktualizacji.
  */
-const ALC_VERSION = "3.3.0";
+const ALC_VERSION = "3.4.0";
 
 /* ============================== TEKSTY ============================== */
 const ALC_T = {
@@ -1093,14 +1093,33 @@ class AnimatedLaundryCard extends HTMLElement {
         .bar { height:6px; border-radius:3px; background:rgba(127,127,127,.25); overflow:hidden; margin-top:6px; }
         .bar i { display:block; height:100%; width:0; border-radius:3px; transition: width 1s ease; }
         .hide { display:none !important; }
+        .pic.map { width:52%; max-width:${c.image_size || 280}px; aspect-ratio:1/1; }
+        .m3d { position:relative; width:100%; height:100%; perspective:700px; perspective-origin:50% 30%; }
+        .m3d .fit { position:absolute; left:50%; top:52%; transform-style:preserve-3d; }
+        .m3d .tilt { position:absolute; transform-style:preserve-3d; animation: alcSway 22s ease-in-out infinite; }
+        .m3d .tilt.still { animation:none; }
+        .m3d .tilt > * { position:absolute; left:0; top:0; }
+        .m3d img.l { image-rendering:pixelated; pointer-events:none; }
+        .m3d .shadow { border-radius:30%; background: radial-gradient(closest-side, rgba(0,0,0,.45), rgba(0,0,0,0)); transform: translateZ(-8px) scale(1.08); }
+        .m3d .bot { transform-style:preserve-3d; }
+        .m3d .bot i { position:absolute; inset:0; border-radius:50%; }
+        .m3d .bot .lidar { inset:32%; background:#37474f; border:2px solid #cfd8dc; }
+        .m3d .bot .lidar::after { content:""; position:absolute; left:45%; top:-2px; width:10%; height:50%; background:#4fc3f7; border-radius:2px; }
+        .m3d .bot.run .lidar { animation: alcSpin .9s linear infinite; }
+        .m3d .bot .ring { inset:-35%; border:3px solid var(--alc-acc, #4fc3f7); opacity:0; }
+        .m3d .bot.run .ring { animation: alcPing 1.8s ease-out infinite; }
+        .m3d .bot.err .ring { border-color:#e57373; animation: alcPing 1s ease-out infinite; }
+        @keyframes alcSway { 0%,100% { transform: rotateX(56deg) rotateZ(-28deg); } 50% { transform: rotateX(52deg) rotateZ(-12deg); } }
+        @keyframes alcSpin { to { transform: translateZ(var(--z)) rotate(360deg); } }
+        @keyframes alcPing { 0% { transform: translateZ(1px) scale(.6); opacity:.9; } 100% { transform: translateZ(1px) scale(1.6); opacity:0; } }
         @media (max-width:520px) { .st { font-size:1.3em; } .time { font-size:1.7em; } }
       </style>
-      <ha-card><div class="wrap"><div class="pic"><img alt=""></div><div class="info">
+      <ha-card><div class="wrap"><div class="pic"><img alt=""><div class="m3d hide"></div></div><div class="info">
         <small class="name"></small><span class="prog"></span><span class="st"></span><span class="d steps"></span>
         <span class="d det"></span><span class="time"></span><span class="d end"></span><div class="bar"><i></i></div>
       </div></div></ha-card>`;
     const $ = (s) => this._root.querySelector(s);
-    this._el = { img: $("img"), name: $(".name"), prog: $(".prog"), st: $(".st"), steps: $(".steps"), det: $(".det"),
+    this._el = { m3d: $(".m3d"), pic: $(".pic"), img: $("img"), name: $(".name"), prog: $(".prog"), st: $(".st"), steps: $(".steps"), det: $(".det"),
       time: $(".time"), end: $(".end"), bar: $(".bar"), fill: $(".bar i"), card: $("ha-card") };
     this._el.card.addEventListener("click", () => {
       const ta = this._config.tap_action || {};
@@ -1340,8 +1359,11 @@ class AnimatedLaundryCard extends HTMLElement {
     }
     const styleKey = JSON.stringify([c.style, c.colors, model, c.impeller]);
     const key = [dev, stage, label, stage === "spin" ? Math.round(vmax * 10) : 0, steamOn && ACTIVE.includes(stage), styleKey, JSON.stringify(extra)].join("|");
+    const mapMode = dev === "vacuum" && c.map_entity && this._st(c.map_entity);
+    e.pic.classList.toggle("map", !!mapMode); e.m3d.classList.toggle("hide", !mapMode); e.img.classList.toggle("hide", !!mapMode);
+    if (mapMode) { this._map3d(stage, accent); this._key = key; }
     // obrazek generujemy TYLKO gdy zmienia się etap / wygląd – animacja nie restartuje się
-    if (key !== this._key) {
+    if (!mapMode && key !== this._key) {
       this._key = key;
       const svg = alcDraw({ dev, model, style: this._style(), stage: stage === "unavailable" ? "off" : stage, label, accent: ALC_ACCENT[stage] || accent,
         vmax, steam: steamOn && ["wash", "prewash", "heat"].includes(stage), impeller: !!c.impeller, extra });
@@ -1480,7 +1502,116 @@ class AnimatedLaundryCard extends HTMLElement {
     if (active && pct !== null && !isNaN(pct)) { e.fill.style.width = Math.max(0, Math.min(100, pct)) + "%"; e.bar.classList.remove("hide"); }
     else e.bar.classList.add("hide");
   }
-  disconnectedCallback() { if (this._tick) { clearInterval(this._tick); this._tick = null; } }
+  /* ---------- mapa 3D (robot sprzątający) ---------- */
+  _map3d(stage, accent) {
+    const c = this._config, st = this._st(c.map_entity);
+    const url = st.attributes.entity_picture || `/api/image_proxy/${c.map_entity}`;
+    const sig = url + "|" + st.state;
+    if (sig !== this._mapSig && !this._mapBusy) {
+      this._mapBusy = true;
+      this._processMap(url).then((m) => { this._mapSig = sig; this._mapData = m; this._renderMap(); this._mapState(stage, accent); })
+        .catch((err) => console.warn("animated-appliance-card: mapa", err)).finally(() => { this._mapBusy = false; });
+    }
+    this._mapState(stage, accent);
+  }
+  async _processMap(url) {
+    const img = new Image();
+    img.src = url;
+    await img.decode();
+    let W = img.naturalWidth, H = img.naturalHeight;
+    const cv = document.createElement("canvas"); cv.width = W; cv.height = H;
+    const cx = cv.getContext("2d", { willReadFrequently: true });
+    cx.drawImage(img, 0, 0);
+    const d = cx.getImageData(0, 0, W, H).data;
+    // ściany: kolor z konfiguracji albo najczęstszy „szary” kolor
+    let wall = null;
+    if (this._config.wall_color) { const h = this._config.wall_color.replace("#", ""); wall = [0, 2, 4].map((i) => parseInt(h.substr(i, 2), 16)); }
+    else {
+      const hist = new Map();
+      for (let i = 0; i < d.length; i += 16) if (d[i + 3] > 200) { const k = (d[i] << 16) | (d[i + 1] << 8) | d[i + 2]; hist.set(k, (hist.get(k) || 0) + 1); }
+      const top = [...hist.entries()].sort((a, b) => b[1] - a[1]).slice(0, 8).map(([k]) => [k >> 16, (k >> 8) & 255, k & 255]);
+      wall = top.filter(([r, g, b]) => Math.max(r, g, b) - Math.min(r, g, b) < 50 && (r + g + b) / 3 < 170 && (r + g + b) > 30)[0] || top[1] || [93, 109, 126];
+    }
+    const isWall = (i) => d[i + 3] > 200 && Math.abs(d[i] - wall[0]) + Math.abs(d[i + 1] - wall[1]) + Math.abs(d[i + 2] - wall[2]) < 40;
+    const isBot = (i) => d[i + 3] > 200 && ((d[i] > 245 && d[i + 1] > 245 && d[i + 2] > 245) || (d[i] < 10 && d[i + 1] < 10 && d[i + 2] < 10));
+    let x0 = W, y0 = H, x1 = 0, y1 = 0, bx = 0, by = 0, bn = 0;
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+      const i = (y * W + x) * 4;
+      if (d[i + 3] < 30) continue;
+      if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y;
+      if (d[i] > 245 && d[i + 1] > 245 && d[i + 2] > 245 && d[i + 3] > 200) { bx += x; by += y; bn++; }
+    }
+    if (x1 <= x0) throw new Error("pusta mapa");
+    const pad = 6; x0 = Math.max(0, x0 - pad); y0 = Math.max(0, y0 - pad); x1 = Math.min(W - 1, x1 + pad); y1 = Math.min(H - 1, y1 + pad);
+    const cw = x1 - x0 + 1, ch = y1 - y0 + 1, sc = Math.min(1, 420 / Math.max(cw, ch));
+    const ow = Math.round(cw * sc), oh = Math.round(ch * sc);
+    const floor = cx.createImageData(cw, ch), walls = cx.createImageData(cw, ch);
+    const robot = bn > 20 ? { x: bx / bn - x0, y: by / bn - y0, r: Math.sqrt(bn / Math.PI) * 1.4 } : null;
+    for (let y = 0; y < ch; y++) for (let x = 0; x < cw; x++) {
+      const i = ((y + y0) * W + x + x0) * 4, o = (y * cw + x) * 4;
+      if (d[i + 3] < 30) continue;
+      if (isWall(i)) { walls.data.set([d[i], d[i + 1], d[i + 2], 255], o); floor.data.set([d[i] * 0.8, d[i + 1] * 0.8, d[i + 2] * 0.8, 255], o); continue; }
+      if (robot && isBot(i) && Math.hypot(x - robot.x, y - robot.y) < robot.r * 1.3) continue;
+      floor.data.set([d[i], d[i + 1], d[i + 2], d[i + 3]], o);
+    }
+    // dziura po ikonce robota – wypełnij kolorem podłogi z okolicy
+    if (robot) {
+      let col = null;
+      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+        const sx = Math.round(robot.x + dx * robot.r * 1.6), sy = Math.round(robot.y + dy * robot.r * 1.6);
+        if (sx < 0 || sy < 0 || sx >= cw || sy >= ch) continue;
+        const o = (sy * cw + sx) * 4;
+        if (floor.data[o + 3] > 200 && !walls.data[o + 3]) { col = floor.data.slice(o, o + 4); break; }
+      }
+      if (col) for (let y = Math.max(0, Math.floor(robot.y - robot.r * 1.4)); y < Math.min(ch, robot.y + robot.r * 1.4); y++)
+        for (let x = Math.max(0, Math.floor(robot.x - robot.r * 1.4)); x < Math.min(cw, robot.x + robot.r * 1.4); x++) {
+          const o = (y * cw + x) * 4;
+          if (Math.hypot(x - robot.x, y - robot.y) < robot.r * 1.35 && floor.data[o + 3] < 30) floor.data.set(col, o);
+        }
+    }
+    const toUrl = (imgData) => {
+      const a = document.createElement("canvas"); a.width = cw; a.height = ch; a.getContext("2d").putImageData(imgData, 0, 0);
+      if (sc === 1) return a.toDataURL();
+      const b2 = document.createElement("canvas"); b2.width = ow; b2.height = oh; const g = b2.getContext("2d"); g.imageSmoothingEnabled = false; g.drawImage(a, 0, 0, ow, oh); return b2.toDataURL();
+    };
+    return { floor: toUrl(floor), walls: toUrl(walls), w: ow, h: oh, robot: robot ? { x: robot.x * sc, y: robot.y * sc, r: Math.max(7, robot.r * sc) } : null };
+  }
+  _renderMap() {
+    const m = this._mapData, box = this._el.m3d;
+    if (!m) return;
+    const N = this._config.wall_height ?? 7, step = Math.max(1, Math.max(m.w, m.h) / 220);
+    let h = `<div class="fit"><div class="tilt" style="width:${m.w}px;height:${m.h}px;left:${-m.w / 2}px;top:${-m.h / 2}px">` +
+      `<div class="shadow" style="width:${m.w}px;height:${m.h}px"></div>` +
+      [3, 2, 1].map((k) => `<img class="l" src="${m.floor}" width="${m.w}" height="${m.h}" style="transform:translateZ(${-k * step}px);filter:brightness(${0.45 + 0.1 * (3 - k)})">`).join("") +
+      `<img class="l" src="${m.floor}" width="${m.w}" height="${m.h}">`;
+    for (let i = 1; i <= N; i++) h += `<img class="l" src="${m.walls}" width="${m.w}" height="${m.h}" style="transform:translateZ(${f1(i * step * 0.85)}px);filter:brightness(${i === N ? 1.35 : f2(0.55 + 0.4 * i / N)})">`;
+    if (m.robot) {
+      const R = Math.max(m.robot.r * 1.5, Math.max(m.w, m.h) / 24), z = (k) => f1(k * step);
+      h += `<div class="bot" style="left:${f1(m.robot.x - R)}px;top:${f1(m.robot.y - R)}px;width:${f1(R * 2)}px;height:${f1(R * 2)}px">` +
+        `<i class="ring"></i>` + [1, 2, 3, 4, 5].map((k) => `<i style="transform:translateZ(${z(k * 1.4)}px);background:${k === 5 ? "#fafafa" : `rgb(${150 + k * 18},${155 + k * 18},${160 + k * 18})`};${k === 5 ? "box-shadow:inset 0 0 0 2px #b0bec5" : ""}"></i>`).join("") +
+        `<i class="lidar" style="--z:${z(8)}px;transform:translateZ(${z(8)}px)"></i></div>`;
+    }
+    h += `</div></div>`;
+    box.innerHTML = h;
+    this._fitMap();
+    if (!this._ro) { this._ro = new ResizeObserver(() => this._fitMap()); this._ro.observe(box); }
+  }
+  _fitMap() {
+    const m = this._mapData, box = this._el.m3d, fit = box.querySelector(".fit");
+    if (!m || !fit) return;
+    const s = (Math.min(box.clientWidth, box.clientHeight) || 200) / Math.max(m.w, m.h) * 1.15;
+    fit.style.transform = `scale(${f2(s)})`;
+  }
+  _mapState(stage, accent) {
+    const bot = this._el.m3d.querySelector(".bot"), tilt = this._el.m3d.querySelector(".tilt");
+    if (tilt) tilt.classList.toggle("still", this._config.map_rotate === false);
+    if (!bot) return;
+    bot.classList.toggle("run", ["cleaning", "returning"].includes(stage));
+    bot.classList.toggle("err", stage === "error");
+    bot.style.setProperty("--alc-acc", accent);
+  }
+  disconnectedCallback() {
+    if (this._ro) { this._ro.disconnect(); this._ro = null; } if (this._tick) { clearInterval(this._tick); this._tick = null; } }
   _esc(s) { return String(s ?? "").replace(/[&<>"]/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[ch])); }
 }
 
