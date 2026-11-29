@@ -2,14 +2,31 @@
 
 # 🏠 Animated Appliance Card – animowana karta AGD
 
-Pralki, suszarki, zmywarki, lodówki i piekarniki – na żywo pokazuje, co dzieje się w środku.
+Pralki, suszarki, zmywarki, lodówki, piekarniki i piece gazowe – na żywo pokazuje, co dzieje się w środku.
 
 > Dawniej *Animated Laundry Card* – stara nazwa `custom:animated-laundry-card` nadal działa.
 
 Animowana karta AGD do Home Assistant. Pokazuje **na żywo, co dzieje się w środku** –
 działa z każdym urządzeniem, które ma w HA encję ze stanem.
 
-*An animated washer & dryer card for Home Assistant that shows what is happening inside the drum – works with any washer or dryer.* (English below)
+*An animated appliance card for Home Assistant (washers, dryers, dishwashers, fridges, ovens and gas boilers) that shows what is happening inside.* (English below)
+
+
+## 📝 Co nowego
+
+| Wersja | Zmiany |
+|---|---|
+| **3.2.0** | 🔥 **Piec gazowy / kocioł** (`device: boiler`): płomień rośnie z modulacją palnika, rozgrzany wymiennik, para z komina, kręcąca się pompa obiegowa, przepływ w rurach (CO, CWU, gaz, zimna woda), grzejący kaloryfer, kran z ciepłą wodą, wariant z zasobnikiem (`model: system`), stany czuwa / grzeje dom / grzeje wodę / mróz / błąd, style `viessmann`, `vaillant`, `buderus`, `junkers` |
+| 3.1.3 | Tło karty z koloru motywu – czytelne nawet na animowanym tle |
+| 3.1.2 | Mleczne, matowe szkło |
+| 3.1.1 | Mniej przezroczyste tło karty |
+| 3.1.0 | Nowa nazwa: **Animated Appliance Card (AGD)**; stara `custom:animated-laundry-card` dalej działa |
+| 3.0.0 | 🍽 Zmywarki, ❄ lodówki (5 układów), 🍰 piekarniki (także dwie komory) |
+| 2.0.0 | Pralki od przodu / od góry (EU i US), suszarki US, style marek, para, grzanie, namaczanie, odpompowanie, chłodzenie, nazwa programu/cyklu |
+| 1.0.1 | Zrzuty ekranu, dopasowanie długich napisów, zawijanie paska etapów |
+| 1.0.0 | Pierwsza wersja: animowana pralka i suszarka |
+
+> Po aktualizacji odśwież przeglądarkę (**Ctrl + F5**, w aplikacji: przeciągnij w dół lub wyczyść pamięć podręczną) – stara wersja z pamięci przeglądarki nie zna nowych urządzeń i pokaże zamiast nich pralkę.
 
 
 ![Pranie, płukanie, wirowanie, suszenie](images/pralka-etapy.png)
@@ -263,6 +280,8 @@ spin start-up (tumble → distribute → accelerate → full speed, speed follow
 anti-crease, pause, door open, done and error. The animation only changes when the stage changes, so it
 never restarts on every remaining-time update. Stage names from LG, SmartThings, Home Connect, Miele,
 Electrolux, Haier/hOn, ConnectLife and others are recognised automatically; numeric stages can be mapped with `phase_map`.
+
+**New in 3.2.0:** gas boiler (`device: boiler`) – flame size follows burner modulation, circulation pump, flowing pipes (heating, hot water, gas, cold water), warming radiator, hot-water tap, optional storage tank (`model: system`), brand styles `viessmann`, `vaillant`, `buderus`, `junkers`. Dishwashers, fridges and ovens were added in 3.0.0. After updating, hard-refresh the browser (Ctrl+F5).
 
 Install via HACS (custom repository, category *Dashboard*) or copy `animated-appliance-card.js` to `/config/www`
 and add it as a JavaScript module resource. See the YAML examples above (all options are the same).
