@@ -1,0 +1,141 @@
+# 🧺 Animated Laundry Card
+
+Animowana karta pralki i suszarki do Home Assistant. Pokazuje **na żywo, co dzieje się w bębnie** –
+działa z każdą pralką i suszarką, która ma w HA encję ze stanem.
+
+*An animated washer & dryer card for Home Assistant that shows what is happening inside the drum – works with any washer or dryer.* (English below)
+
+| Etap | Co widać |
+|---|---|
+| 🚰 Pobór wody | woda leje się z góry, poziom rośnie |
+| 🫧 Pranie | bęben ~9 s w lewo, przerwa, ~9 s w prawo; ubrania podnoszone i spadające w stronę obrotu, piana |
+| 💧 Płukanie | czysta woda, strumień z góry |
+| 🌀 Wirowanie | rozruch: obracanie → rozkładanie prania → przyspieszanie → pełne obroty (szybkość wg ustawionych obr/min), woda spływa, pralka coraz mocniej drży |
+| 🔥 Suszenie | długi obrót + krótki obrót wsteczny, żar, para, ciepło nad suszarką |
+| ❄ Antygniecenie | co kilka sekund mały obrót |
+| ⏸ Pauza · 🚪 drzwi otwarte · ✓ koniec · ⚠ błąd | osobne rysunki |
+
+✔ Animacja **nie restartuje się** przy zmianie czasu/postępu – zmienia się tylko przy zmianie etapu.
+✔ Sama rozpoznaje stany LG ThinQ, SmartThings (Samsung), Home Connect (Bosch/Siemens), Miele, Electrolux, Haier/hOn, ConnectLife (Hisense/Gorenje) i inne – a jeśli Twoja pralka podaje etapy jako liczby, wystarczy `phase_map`.
+✔ Pasek etapów (✓ Pranie › ● Płukanie › ○ Wirowanie), czas do końca, godzina końca, pasek postępu, temperatura, obroty.
+✔ Wygląd „liquid glass” (można wyłączyć), język PL / EN / DE (automatycznie z HA).
+
+## Instalacja
+
+**HACS:** HACS → ⋮ → *Własne repozytoria* → wklej adres tego repo, kategoria **Dashboard** → zainstaluj → odśwież przeglądarkę.
+
+**Ręcznie:** skopiuj `animated-laundry-card.js` do `/config/www/` i dodaj zasób
+`/local/animated-laundry-card.js` (typ: *Moduł JavaScript*) w Ustawienia → Panele → Zasoby.
+
+## Konfiguracja
+
+Najprostsza (wystarczy encja stanu):
+
+```yaml
+type: custom:animated-laundry-card
+entity: sensor.pralka_stan
+```
+
+Pełna:
+
+```yaml
+type: custom:animated-laundry-card
+device: washer                 # washer | dryer
+name: Pralka
+entity: sensor.pralka_stan     # stan urządzenia (running / paused / off ...)
+phase_entity: sensor.pralka_etap        # etap programu (opcjonalnie)
+phase_map:                     # gdy etapy są liczbami albo nietypowymi nazwami
+  "3": wash
+  "4": rinse
+  "7": spin
+  "10": done
+door_entity: binary_sensor.pralka_drzwi
+spin_entity: select.pralka_obroty       # 600–1400 → szybkość animacji wirowania
+temperature_entity: select.pralka_temperatura
+program_entity: select.pralka_program
+remaining_entity: sensor.pralka_pozostaly_czas   # minuty, "1:23" albo timestamp
+progress_entity: sensor.pralka_postep            # %
+total_entity: sensor.pralka_czas_calkowity       # gdy nie ma progress_entity
+extra_entities: [sensor.pralka_zuzycie_wody]
+tap_action: { action: navigate, navigation_path: "#pralka" }   # domyślnie: more-info
+glass: true
+image_size: 190
+language: pl                   # pl | en | de (domyślnie język HA)
+color: "#4fc3f7"               # stały kolor zamiast koloru etapu
+```
+
+Wartości etapów dla `phase_map`: `fill`, `wash`, `rinse`, `spin`, `dry`, `anticrease`, `done`, `pause`, `error`.
+
+### Przykłady
+
+<details><summary>ConnectLife (Hisense, Gorenje)</summary>
+
+```yaml
+type: custom:animated-laundry-card
+entity: sensor.pralka_machine_status
+phase_entity: sensor.pralka_current_program_phase
+phase_map: {"1": fill, "2": wash, "3": wash, "4": rinse, "5": rinse, "6": spin, "7": spin, "8": spin, "10": done}
+door_entity: sensor.pralka_door_status
+spin_entity: select.pralka_spin_speed
+remaining_entity: sensor.pralka_remaining_time_of_selected_program
+```
+</details>
+
+<details><summary>LG ThinQ</summary>
+
+```yaml
+type: custom:animated-laundry-card
+entity: sensor.pralka_current_status      # washing / rinsing / spinning / end ...
+remaining_entity: sensor.pralka_remaining_time
+```
+</details>
+
+<details><summary>SmartThings (Samsung)</summary>
+
+```yaml
+type: custom:animated-laundry-card
+entity: sensor.pralka_machine_state       # run / pause / stop
+phase_entity: sensor.pralka_job_state     # wash / rinse / spin / weightSensing / finish
+remaining_entity: sensor.pralka_completion_time
+```
+</details>
+
+<details><summary>Home Connect (Bosch, Siemens)</summary>
+
+```yaml
+type: custom:animated-laundry-card
+entity: sensor.pralka_operation_state
+remaining_entity: sensor.pralka_program_finish_time
+progress_entity: sensor.pralka_program_progress
+```
+</details>
+
+<details><summary>Suszarka / dryer</summary>
+
+```yaml
+type: custom:animated-laundry-card
+device: dryer
+entity: sensor.suszarka_status
+phase_entity: sensor.suszarka_phase       # drying / cooling / anti_crease / finished
+door_entity: binary_sensor.suszarka_drzwi
+remaining_entity: sensor.suszarka_remaining
+```
+</details>
+
+Pralka bez integracji? Wystarczy gniazdko z pomiarem mocy i sensor szablonowy (`running` gdy moc > 5 W).
+
+---
+
+## English
+
+Animated washer/dryer card. Shows filling, washing (drum turns ~9 s one way, pauses, reverses), rinsing,
+spin start-up (tumble → distribute → accelerate → full speed, speed follows the selected rpm), drying,
+anti-crease, pause, door open, done and error. The animation only changes when the stage changes, so it
+never restarts on every remaining-time update. Stage names from LG, SmartThings, Home Connect, Miele,
+Electrolux, Haier/hOn, ConnectLife and others are recognised automatically; numeric stages can be mapped with `phase_map`.
+
+Install via HACS (custom repository, category *Dashboard*) or copy `animated-laundry-card.js` to `/config/www`
+and add it as a JavaScript module resource. See the YAML examples above (all options are the same).
+
+## Licencja / License
+MIT
