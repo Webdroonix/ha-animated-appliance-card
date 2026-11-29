@@ -6,7 +6,7 @@
  * styl (kolory i układ typowe dla marek – bez logo) i etap (pranie, para, płukanie, wirowanie, suszenie...).
  * Obrazek zmienia się tylko przy zmianie etapu, więc animacja nie zaczyna się od nowa przy każdej aktualizacji.
  */
-const ALC_VERSION = "3.1.2";
+const ALC_VERSION = "3.1.3";
 
 /* ============================== TEKSTY ============================== */
 const ALC_T = {
@@ -809,7 +809,7 @@ class AnimatedLaundryCard extends HTMLElement {
         :host { display:block; }
         ha-card { display:block; overflow:hidden; cursor:pointer; padding:12px 14px; height:100%; box-sizing:border-box;
           ${c.glass ? `border-radius:26px; background: linear-gradient(135deg, rgba(255,255,255,.16), rgba(255,255,255,.04) 50%, rgba(255,255,255,.09)),
-            color-mix(in srgb, var(--ha-card-background, var(--card-background-color)) 58%, rgba(255,255,255,.42));
+            color-mix(in srgb, var(--primary-background-color, #1c1c1e) 72%, rgba(255,255,255,.22));
             backdrop-filter: blur(30px) saturate(160%); -webkit-backdrop-filter: blur(30px) saturate(160%);
             border:1px solid rgba(255,255,255,.22); box-shadow: inset 0 1px 1px rgba(255,255,255,.4), 0 10px 30px rgba(0,0,0,.28);` : ""}
           transition: transform .25s cubic-bezier(.2,.9,.3,1.4); }
