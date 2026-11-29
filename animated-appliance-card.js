@@ -6,7 +6,7 @@
  * styl (kolory i układ typowe dla marek – bez logo) i etap (pranie, para, płukanie, wirowanie, suszenie...).
  * Obrazek zmienia się tylko przy zmianie etapu, więc animacja nie zaczyna się od nowa przy każdej aktualizacji.
  */
-const ALC_VERSION = "3.4.0";
+const ALC_VERSION = "3.5.0";
 
 /* ============================== TEKSTY ============================== */
 const ALC_T = {
@@ -1021,6 +1021,11 @@ function alcMinutes(o) {
 }
 const ACTIVE = ["fill", "wash", "prewash", "soak", "heat", "steam", "rinse", "drain", "spin", "dry", "cool", "anticrease", "pause"];
 
+/* Kolory pokoi na mapach Roborock / Xiaomi (vacuum-map-parser): kolor = PALETA[segment_id % 16] */
+const ROOM_PAL = [[165, 105, 189], [240, 178, 122], [133, 193, 233], [217, 136, 128], [52, 152, 219], [205, 97, 85], [243, 156, 18], [88, 214, 141],
+  [245, 176, 65], [252, 212, 81], [72, 201, 176], [84, 153, 199], [133, 193, 233], [245, 183, 177], [82, 190, 128], [72, 201, 176]];
+const _fold = (t) => String(t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/ł/g, "l").replace(/[^a-z0-9 ]+/g, " ").trim();
+
 /* ============================== KARTA ============================== */
 class AnimatedLaundryCard extends HTMLElement {
   static getStubConfig(hass) {
@@ -1109,6 +1114,18 @@ class AnimatedLaundryCard extends HTMLElement {
         .m3d .bot .ring { inset:-35%; border:3px solid var(--alc-acc, #4fc3f7); opacity:0; }
         .m3d .bot.run .ring { animation: alcPing 1.8s ease-out infinite; }
         .m3d .bot.err .ring { border-color:#e57373; animation: alcPing 1s ease-out infinite; }
+        .pic.map.full { width:100%; max-width:none; aspect-ratio:auto; height:${c.map_height || 420}px; }
+        .wrap.full { flex-direction:column; align-items:stretch; }
+        .m3d .room { position:absolute; transform-style:preserve-3d; pointer-events:none; }
+        .m3d .glow { transition: opacity .8s ease; opacity:0; mix-blend-mode:screen; }
+        .m3d .glow.on { opacity:1; }
+        .m3d .glow.motion { animation: alcMot 1.4s ease-in-out infinite; }
+        .m3d .lbl { position:absolute; transform-origin:50% 100%; pointer-events:auto; cursor:pointer; white-space:nowrap;
+          font: 600 19px/1.15 system-ui, sans-serif; color:#fff; padding:4px 10px; border-radius:14px; text-align:center;
+          background: rgba(30,34,40,.78); border:1px solid rgba(255,255,255,.25); box-shadow:0 4px 10px rgba(0,0,0,.35); }
+        .m3d .lbl small { display:block; font-size:15px; font-weight:500; opacity:.85; text-transform:none; letter-spacing:0; color:#fff; }
+        .m3d .lbl.lit { background: rgba(255,183,77,.92); color:#3e2723; } .m3d .lbl.lit small { color:#3e2723; }
+        @keyframes alcMot { 0%,100% { opacity:.25; } 50% { opacity:.8; } }
         @keyframes alcSway { 0%,100% { transform: rotateX(56deg) rotateZ(-28deg); } 50% { transform: rotateX(52deg) rotateZ(-12deg); } }
         @keyframes alcSpin { to { transform: translateZ(var(--z)) rotate(360deg); } }
         @keyframes alcPing { 0% { transform: translateZ(1px) scale(.6); opacity:.9; } 100% { transform: translateZ(1px) scale(1.6); opacity:0; } }
@@ -1360,7 +1377,8 @@ class AnimatedLaundryCard extends HTMLElement {
     const styleKey = JSON.stringify([c.style, c.colors, model, c.impeller]);
     const key = [dev, stage, label, stage === "spin" ? Math.round(vmax * 10) : 0, steamOn && ACTIVE.includes(stage), styleKey, JSON.stringify(extra)].join("|");
     const mapMode = dev === "vacuum" && c.map_entity && this._st(c.map_entity);
-    e.pic.classList.toggle("map", !!mapMode); e.m3d.classList.toggle("hide", !mapMode); e.img.classList.toggle("hide", !!mapMode);
+    e.pic.classList.toggle("map", !!mapMode); e.pic.classList.toggle("full", !!mapMode && c.map_layout === "full");
+    this._root.querySelector(".wrap").classList.toggle("full", !!mapMode && c.map_layout === "full"); e.m3d.classList.toggle("hide", !mapMode); e.img.classList.toggle("hide", !!mapMode);
     if (mapMode) { this._map3d(stage, accent); this._key = key; }
     // obrazek generujemy TYLKO gdy zmienia się etap / wygląd – animacja nie restartuje się
     if (!mapMode && key !== this._key) {
@@ -1509,6 +1527,7 @@ class AnimatedLaundryCard extends HTMLElement {
     const sig = url + "|" + st.state;
     if (sig !== this._mapSig && !this._mapBusy) {
       this._mapBusy = true;
+      this._roomsCache = null;
       this._processMap(url).then((m) => { this._mapSig = sig; this._mapData = m; this._renderMap(); this._mapState(stage, accent); })
         .catch((err) => console.warn("animated-appliance-card: mapa", err)).finally(() => { this._mapBusy = false; });
     }
@@ -1569,22 +1588,41 @@ class AnimatedLaundryCard extends HTMLElement {
           if (Math.hypot(x - robot.x, y - robot.y) < robot.r * 1.35 && floor.data[o + 3] < 30) floor.data.set(col, o);
         }
     }
+    // pokoje: maska + środek dla każdego koloru pokoju
+    const roomsCfg = await this._roomList();
+    const rooms = [];
+    for (const r of roomsCfg) {
+      const m = cx.createImageData(cw, ch); let n = 0, sx = 0, sy = 0;
+      for (let y = 0; y < ch; y++) for (let x = 0; x < cw; x++) {
+        const i = ((y + y0) * W + x + x0) * 4;
+        if (d[i + 3] > 200 && Math.abs(d[i] - r.rgb[0]) + Math.abs(d[i + 1] - r.rgb[1]) + Math.abs(d[i + 2] - r.rgb[2]) < 12) {
+          m.data.set([255, 196, 90, 200], (y * cw + x) * 4); n++; sx += x; sy += y;
+        }
+      }
+      if (n > 150) rooms.push({ ...r, mask: m, cx: sx / n, cy: sy / n, n });
+    }
     const toUrl = (imgData) => {
       const a = document.createElement("canvas"); a.width = cw; a.height = ch; a.getContext("2d").putImageData(imgData, 0, 0);
       if (sc === 1) return a.toDataURL();
       const b2 = document.createElement("canvas"); b2.width = ow; b2.height = oh; const g = b2.getContext("2d"); g.imageSmoothingEnabled = false; g.drawImage(a, 0, 0, ow, oh); return b2.toDataURL();
     };
-    return { floor: toUrl(floor), walls: toUrl(walls), w: ow, h: oh, robot: robot ? { x: robot.x * sc, y: robot.y * sc, r: Math.max(7, robot.r * sc) } : null };
+    return { rooms: rooms.map((r) => ({ ...r, mask: toUrl(r.mask), cx: r.cx * sc, cy: r.cy * sc })), floor: toUrl(floor), walls: toUrl(walls), w: ow, h: oh, robot: robot ? { x: robot.x * sc, y: robot.y * sc, r: Math.max(7, robot.r * sc) } : null };
   }
   _renderMap() {
     const m = this._mapData, box = this._el.m3d;
     if (!m) return;
-    const N = this._config.wall_height ?? 7, step = Math.max(1, Math.max(m.w, m.h) / 220);
+    const N = this._config.wall_height ?? 9, step = Math.max(1, Math.max(m.w, m.h) / 220);
     let h = `<div class="fit"><div class="tilt" style="width:${m.w}px;height:${m.h}px;left:${-m.w / 2}px;top:${-m.h / 2}px">` +
       `<div class="shadow" style="width:${m.w}px;height:${m.h}px"></div>` +
       [3, 2, 1].map((k) => `<img class="l" src="${m.floor}" width="${m.w}" height="${m.h}" style="transform:translateZ(${-k * step}px);filter:brightness(${0.45 + 0.1 * (3 - k)})">`).join("") +
       `<img class="l" src="${m.floor}" width="${m.w}" height="${m.h}">`;
     for (let i = 1; i <= N; i++) h += `<img class="l" src="${m.walls}" width="${m.w}" height="${m.h}" style="transform:translateZ(${f1(i * step * 0.85)}px);filter:brightness(${i === N ? 1.35 : f2(0.55 + 0.4 * i / N)})">`;
+    (m.rooms || []).forEach((r, i) => {
+      h += `<img class="l glow" data-room="${i}" src="${r.mask}" width="${m.w}" height="${m.h}" style="transform:translateZ(${f1(step * 0.6)}px)">`;
+    });
+    (m.rooms || []).forEach((r, i) => {
+      h += `<div class="lbl hide" data-room="${i}" style="left:${f1(r.cx)}px;top:${f1(r.cy)}px;transform:translate(-50%,-100%) translateZ(${f1(step * 9)}px) rotateX(-56deg)"></div>`;
+    });
     if (m.robot) {
       const R = Math.max(m.robot.r * 1.5, Math.max(m.w, m.h) / 24), z = (k) => f1(k * step);
       h += `<div class="bot" style="left:${f1(m.robot.x - R)}px;top:${f1(m.robot.y - R)}px;width:${f1(R * 2)}px;height:${f1(R * 2)}px">` +
@@ -1593,6 +1631,13 @@ class AnimatedLaundryCard extends HTMLElement {
     }
     h += `</div></div>`;
     box.innerHTML = h;
+    box.querySelectorAll(".lbl").forEach((el) => el.addEventListener("click", (ev) => {
+      ev.stopPropagation();
+      const r = this._mapData.rooms[+el.dataset.room], L = r && r.lights;
+      if (!L || !L.length) { if (r && r.area) this._moreInfo(r.temp || L?.[0]); return; }
+      const anyOn = L.some((id) => this._st(id)?.state === "on");
+      L.forEach((id) => this._hass.callService(id.split(".")[0], anyOn ? "turn_off" : "turn_on", { entity_id: id }));
+    }));
     this._fitMap();
     if (!this._ro) { this._ro = new ResizeObserver(() => this._fitMap()); this._ro.observe(box); }
   }
@@ -1602,7 +1647,70 @@ class AnimatedLaundryCard extends HTMLElement {
     const s = (Math.min(box.clientWidth, box.clientHeight) || 200) / Math.max(m.w, m.h) * 1.15;
     fit.style.transform = `scale(${f2(s)})`;
   }
+  _moreInfo(id) {
+    if (!id) return;
+    const ev = new Event("hass-more-info", { bubbles: true, composed: true }); ev.detail = { entityId: id }; this.dispatchEvent(ev);
+  }
+  /** Lista pokoi: z konfiguracji albo z mapy robota (roborock.get_maps), dopasowana do obszarów HA po nazwie. */
+  async _roomList() {
+    const c = this._config;
+    if (c.rooms === false) return [];
+    if (this._roomsCache) return this._roomsCache;
+    let list = [];
+    const hex = (h) => [0, 2, 4].map((i) => parseInt(String(h).replace("#", "").substr(i, 2), 16));
+    if (Array.isArray(c.rooms)) list = c.rooms.map((r) => ({ name: r.name, rgb: r.color ? hex(r.color) : ROOM_PAL[(r.segment ?? 0) % 16], area: r.area, lights: r.lights, temp: r.temperature, motion: r.motion }));
+    else {
+      try {
+        const res = await this._hass.callWS({ type: "call_service", domain: "roborock", service: "get_maps", target: { entity_id: c.entity }, return_response: true });
+        const maps = res?.response?.[c.entity]?.maps || [];
+        const sel = this._st(c.map_select_entity)?.state;
+        const mp = maps.find((x) => sel && _fold(x.name) === _fold(sel)) || maps.find((x) => x.flag === 0) || maps[0];
+        list = Object.entries(mp?.rooms || {}).map(([id, name]) => ({ name, segment: +id, rgb: ROOM_PAL[+id % 16] }));
+      } catch (e) { list = []; }
+      if (c.rooms && typeof c.rooms === "object") list.forEach((r) => { const o = c.rooms[r.name]; if (typeof o === "string") r.area = o; else if (o) Object.assign(r, o); });
+    }
+    // dopasowanie do obszarów HA
+    const areas = Object.values(this._hass.areas || {});
+    const toks = (t) => _fold(t).split(" ").filter((w) => w.length >= 4 && !["pokoj", "room"].includes(w));
+    for (const r of list) {
+      if (!r.area) {
+        const rt = toks(r.name);
+        const a = areas.find((x) => _fold(x.name) === _fold(r.name)) || areas.find((x) => toks(x.name).some((w) => rt.some((v) => w.slice(0, 5) === v.slice(0, 5))));
+        r.area = a?.area_id;
+      }
+      if (r.area) this._fillRoom(r);
+    }
+    this._roomsCache = list;
+    return list;
+  }
+  _fillRoom(r) {
+    const H = this._hass, ents = Object.values(H.entities || {});
+    const inArea = ents.filter((e) => !e.hidden && !e.disabled_by && (e.area_id || H.devices?.[e.device_id]?.area_id) === r.area).map((e) => e.entity_id).filter((id) => H.states[id]);
+    if (!r.lights) r.lights = inArea.filter((id) => id.startsWith("light.") || (id.startsWith("switch.") && /lamp|lampa|swiatl|light|led/.test(_fold(id + " " + (H.states[id].attributes.friendly_name || ""))) && !/reset|restart/.test(id)));
+    if (!r.temp) r.temp = inArea.find((id) => H.states[id].attributes.device_class === "temperature" && id.startsWith("sensor.") && (() => { const v = parseFloat(H.states[id].state); return v > 5 && v < 35; })());
+    if (!r.motion) r.motion = inArea.filter((id) => id.startsWith("binary_sensor.") && ["motion", "occupancy", "presence"].includes(H.states[id].attributes.device_class));
+    r.doors = inArea.filter((id) => id.startsWith("binary_sensor.") && ["door", "window", "opening", "garage_door"].includes(H.states[id].attributes.device_class));
+  }
+  _mapRooms() {
+    const m = this._mapData, box = this._el.m3d;
+    if (!m || !m.rooms) return;
+    m.rooms.forEach((r, i) => {
+      const lit = (r.lights || []).some((id) => this._st(id)?.state === "on");
+      const mot = (r.motion || []).some((id) => this._st(id)?.state === "on");
+      const door = (r.doors || []).some((id) => this._st(id)?.state === "on");
+      const t = r.temp ? parseFloat(this._st(r.temp)?.state) : NaN;
+      const g = box.querySelector(`.glow[data-room="${i}"]`), l = box.querySelector(`.lbl[data-room="${i}"]`);
+      if (g) { g.classList.toggle("on", lit); g.classList.toggle("motion", mot && !lit); }
+      if (l && this._config.room_labels !== false) {
+        const info = [isNaN(t) ? "" : `${t.toFixed(1)}°`, lit ? "💡" : "", door ? "🚪" : "", mot ? "🏃" : ""].filter(Boolean).join(" ");
+        const html = `${this._esc(r.name)}${info ? `<small>${info}</small>` : ""}`;
+        if (l.innerHTML !== html) l.innerHTML = html;
+        l.classList.toggle("lit", lit); l.classList.remove("hide");
+      }
+    });
+  }
   _mapState(stage, accent) {
+    this._mapRooms();
     const bot = this._el.m3d.querySelector(".bot"), tilt = this._el.m3d.querySelector(".tilt");
     if (tilt) tilt.classList.toggle("still", this._config.map_rotate === false);
     if (!bot) return;

@@ -16,7 +16,8 @@ działa z każdym urządzeniem, które ma w HA encję ze stanem.
 
 | Wersja | Zmiany |
 |---|---|
-| **3.4.0** | 🗺 **Mapa 3D robota sprzątającego** (`map_entity`): prawdziwa mapa z robota (Roborock, Dreame, Xiaomi, Valetudo…) z wyciągniętymi w górę ścianami, kolorami pokoi, robotem 3D z kręcącym się lidarem i falą przy sprzątaniu, mapa powoli się obraca; odświeża się razem z mapą w HA |
+| **3.5.0** | 🏠 **Cały dom na mapie 3D**: pokoje z mapy robota same łączą się z obszarami HA po nazwie – pokój świeci, gdy pali się w nim światło, mruga przy ruchu, nad pokojem nazwa, temperatura, 🚪 otwarte drzwi; kliknięcie nazwy włącza/wyłącza światła w pokoju; `map_layout: full` – duża mapa na cały widok |
+| 3.4.0 | 🗺 **Mapa 3D robota sprzątającego** (`map_entity`): prawdziwa mapa z robota (Roborock, Dreame, Xiaomi, Valetudo…) z wyciągniętymi w górę ścianami, kolorami pokoi, robotem 3D z kręcącym się lidarem i falą przy sprzątaniu, mapa powoli się obraca; odświeża się razem z mapą w HA |
 | 3.3.0 | 🌀 **Pompa ciepła** (`heat_pump`): kręcący się wentylator (prędkość z mocy/sprężarki), odszranianie ze szronem i parą, grzanie / CWU / chłodzenie, zasobnik, kaloryfer · ❄ **Klimatyzacja** (`ac`): falująca klapka (swing), nawiew zależny od biegu wentylatora, chłodzenie / grzanie / osuszanie / wentylacja, termometr pokojowy · 🤖 **Robot sprzątający** (`vacuum`): jeździ zygzakiem po pokoju, kręcą się szczotki, ślad mopa, powrót do bazy, ładowanie, bateria, pokój i metraż · nowe style: `daikin`, `mitsubishi`, `panasonic`, `nibe`, `gree`, `roborock`, `dreame` |
 | 3.2.0 | 🔥 **Piec gazowy / kocioł** (`device: boiler`): płomień rośnie z modulacją palnika, rozgrzany wymiennik, para z komina, kręcąca się pompa obiegowa, przepływ w rurach (CO, CWU, gaz, zimna woda), grzejący kaloryfer, kran z ciepłą wodą, wariant z zasobnikiem (`model: system`), stany czuwa / grzeje dom / grzeje wodę / mróz / błąd, style `viessmann`, `vaillant`, `buderus`, `junkers` |
 | 3.1.3 | Tło karty z koloru motywu – czytelne nawet na animowanym tle |
@@ -222,6 +223,30 @@ wall_height: 7          # opcjonalnie – wysokość ścian
 map_rotate: false       # opcjonalnie – bez obracania
 ```
 
+### 🏠 Cały dom na mapie 3D
+
+![Dom 3D](images/dom-3d.png)
+
+Karta sama pobiera z robota (Roborock: `roborock.get_maps`) nazwy pokoi i ich kolory na mapie, a potem łączy je z **obszarami HA po nazwie**
+(„Sypialnia” ↔ „Sypialnia rodziców”, „Pokój Krzysztofa” ↔ „Krzysztof pokój”…). Z każdego obszaru bierze światła, temperaturę, czujniki ruchu i drzwi:
+
+- 💡 pokój świeci ciepło, gdy pali się w nim światło (kliknięcie nazwy pokoju włącza / wyłącza światła),
+- 🏃 pokój mruga, gdy czujnik wykryje ruch, 🚪 otwarte drzwi / okna,
+- 🌡 temperatura nad pokojem.
+
+Po nowej mapie albo zmianie nazw pokoi w aplikacji robota wszystko dopasowuje się samo.
+
+```yaml
+map_layout: full        # duża mapa na całą szerokość, opis pod spodem
+map_height: 560
+map_select_entity: select.robot_wybrana_mapa   # gdy robot ma kilka map
+rooms:                  # opcjonalnie – ręczne przypisanie / inne roboty
+  Salon: salon                       # nazwa pokoju z robota → area_id
+  Pokój 1: { area: krzysztof_pokoj }
+# albo pełna lista (dowolny robot): [{ name: Kuchnia, color: "#f0b27a", area: kuchnia }]
+room_labels: false      # bez podpisów
+```
+
 ## Instalacja
 
 **HACS:** HACS → ⋮ → *Własne repozytoria* → wklej `https://github.com/Webdroonix/ha-animated-appliance-card`, kategoria **Dashboard** → zainstaluj → odśwież przeglądarkę.
@@ -344,7 +369,7 @@ anti-crease, pause, door open, done and error. The animation only changes when t
 never restarts on every remaining-time update. Stage names from LG, SmartThings, Home Connect, Miele,
 Electrolux, Haier/hOn, ConnectLife and others are recognised automatically; numeric stages can be mapped with `phase_map`.
 
-**New in 3.4.0:** 3D vacuum map (`map_entity: image.robot_map`) – your real map with extruded walls, room colours and a 3D robot at its real position. **3.3.0:** heat pump (`heat_pump` – spinning fan, defrost, DHW tank), air conditioner (`ac` – swinging flap, airflow by fan speed, room thermometer) and robot vacuum (`vacuum` – zig-zag driving, brushes, mop trail, docking/charging). **3.2.0:** gas boiler (`device: boiler`) – flame size follows burner modulation, circulation pump, flowing pipes (heating, hot water, gas, cold water), warming radiator, hot-water tap, optional storage tank (`model: system`), brand styles `viessmann`, `vaillant`, `buderus`, `junkers`. Dishwashers, fridges and ovens were added in 3.0.0. After updating, hard-refresh the browser (Ctrl+F5).
+**New in 3.5.0:** whole-home 3D map – rooms from the vacuum map are matched to HA areas by name; rooms glow when lights are on, pulse on motion, show temperature and open doors; tap a room name to toggle its lights (`map_layout: full`). **3.4.0:** 3D vacuum map (`map_entity: image.robot_map`) – your real map with extruded walls, room colours and a 3D robot at its real position. **3.3.0:** heat pump (`heat_pump` – spinning fan, defrost, DHW tank), air conditioner (`ac` – swinging flap, airflow by fan speed, room thermometer) and robot vacuum (`vacuum` – zig-zag driving, brushes, mop trail, docking/charging). **3.2.0:** gas boiler (`device: boiler`) – flame size follows burner modulation, circulation pump, flowing pipes (heating, hot water, gas, cold water), warming radiator, hot-water tap, optional storage tank (`model: system`), brand styles `viessmann`, `vaillant`, `buderus`, `junkers`. Dishwashers, fridges and ovens were added in 3.0.0. After updating, hard-refresh the browser (Ctrl+F5).
 
 Install via HACS (custom repository, category *Dashboard*) or copy `animated-appliance-card.js` to `/config/www`
 and add it as a JavaScript module resource. See the YAML examples above (all options are the same).

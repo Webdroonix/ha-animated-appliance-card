@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.5.0
+- Cały dom na mapie 3D: pokoje z mapy robota (Roborock `get_maps` + kolory segmentów) dopasowane do obszarów HA po nazwie; podświetlenie przy włączonym świetle, mruganie przy ruchu, temperatura, otwarte drzwi; kliknięcie nazwy pokoju przełącza światła.
+- `map_layout: full`, `map_height`, `map_select_entity`, `rooms`, `room_labels`.
+
 ## 3.4.0
 - Robot sprzątający: `map_entity` – prawdziwa mapa w 3D (ściany wyciągnięte w górę, kolory pokoi, robot 3D w miejscu z mapy, kręcący się lidar, fala podczas sprzątania, powolny obrót). Opcje `wall_color`, `wall_height`, `map_rotate`.
 
