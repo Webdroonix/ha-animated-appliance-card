@@ -6,7 +6,7 @@
  * styl (kolory i układ typowe dla marek – bez logo) i etap (pranie, para, płukanie, wirowanie, suszenie...).
  * Obrazek zmienia się tylko przy zmianie etapu, więc animacja nie zaczyna się od nowa przy każdej aktualizacji.
  */
-const ALC_VERSION = "3.6.0";
+const ALC_VERSION = "3.6.1";
 
 /* ============================== TEKSTY ============================== */
 const ALC_T = {
@@ -1102,7 +1102,7 @@ class AnimatedLaundryCard extends HTMLElement {
         .bar i { display:block; height:100%; width:0; border-radius:3px; transition: width 1s ease; }
         .hide { display:none !important; }
         .pic.map { width:52%; max-width:${c.image_size || 280}px; aspect-ratio:1/1; }
-        .m3d { position:relative; width:100%; height:100%; perspective:700px; perspective-origin:50% 30%; overflow:hidden; contain:paint; isolation:isolate; border-radius:18px; -webkit-mask-image:-webkit-radial-gradient(white, black); }
+        .m3d { position:relative; width:100%; height:100%; perspective:900px; perspective-origin:50% 40%; overflow:hidden; contain:paint; isolation:isolate; border-radius:18px; -webkit-mask-image:-webkit-radial-gradient(white, black); }
         .m3d .fit { position:absolute; left:50%; top:52%; transform-style:preserve-3d; }
         .m3d .tilt { position:absolute; transform-style:preserve-3d; animation: alcSway 22s ease-in-out infinite; }
         .m3d .tilt.still { animation:none; }
@@ -1120,13 +1120,13 @@ class AnimatedLaundryCard extends HTMLElement {
         .pic.map.full { width:100%; max-width:none; aspect-ratio:auto; height:min(${c.map_height || 420}px, 105vw); }
         .wrap.full { flex-direction:column; align-items:stretch; }
         .m3d .room { position:absolute; transform-style:preserve-3d; pointer-events:none; }
-        .m3d .glow { transition: opacity .8s ease; opacity:0; mix-blend-mode:screen; }
+        .m3d .glow { transition: opacity .8s ease; opacity:0; }
         .m3d .glow.on { opacity:1; }
         .m3d .glow.motion { animation: alcMot 1.4s ease-in-out infinite; }
         .m3d .lbl { position:absolute; transform-origin:50% 100%; pointer-events:auto; cursor:pointer; white-space:nowrap;
-          font: 600 19px/1.15 system-ui, sans-serif; color:#fff; padding:4px 10px; border-radius:14px; text-align:center;
+          font: 600 16px/1.15 system-ui, sans-serif; color:#fff; padding:4px 10px; border-radius:14px; text-align:center;
           background: rgba(30,34,40,.78); border:1px solid rgba(255,255,255,.25); box-shadow:0 4px 10px rgba(0,0,0,.35); }
-        .m3d .lbl small { display:block; font-size:15px; font-weight:500; opacity:.85; text-transform:none; letter-spacing:0; color:#fff; }
+        .m3d .lbl small { display:block; font-size:13px; font-weight:500; opacity:.85; text-transform:none; letter-spacing:0; color:#fff; }
         .m3d .lbl.lit { background: rgba(255,183,77,.92); color:#3e2723; } .m3d .lbl.lit small { color:#3e2723; }
         @keyframes alcMot { 0%,100% { opacity:.25; } 50% { opacity:.8; } }
         @keyframes alcSway { 0%,100% { transform: rotateX(56deg) rotateZ(-28deg); } 50% { transform: rotateX(52deg) rotateZ(-12deg); } }
@@ -1599,7 +1599,7 @@ class AnimatedLaundryCard extends HTMLElement {
       for (let y = 0; y < ch; y++) for (let x = 0; x < cw; x++) {
         const i = ((y + y0) * W + x + x0) * 4;
         if (d[i + 3] > 200 && Math.abs(d[i] - r.rgb[0]) + Math.abs(d[i + 1] - r.rgb[1]) + Math.abs(d[i + 2] - r.rgb[2]) < 12) {
-          m.data.set([255, 196, 90, 200], (y * cw + x) * 4); n++; sx += x; sy += y;
+          m.data.set([255, 200, 100, 150], (y * cw + x) * 4); n++; sx += x; sy += y;
         }
       }
       if (n > 150) rooms.push({ ...r, mask: m, cx: sx / n, cy: sy / n, n });
@@ -1656,7 +1656,7 @@ class AnimatedLaundryCard extends HTMLElement {
     const m = this._mapData, box = this._el.m3d, fit = box.querySelector(".fit");
     if (!m || !fit) return;
     const dg = Math.hypot(m.w, m.h), bw = box.clientWidth || 200, bh = box.clientHeight || 200;
-    const s = Math.min(bw / (dg * 0.98), bh / (dg * 0.74));
+    const s = Math.min(bw / (dg * 1.15), bh / (dg * 0.98));
     fit.style.transform = `scale(${f2(s)})`;
   }
   /** Przytrzymanie nazwy pokoju → robot sprząta ten pokój (Roborock: app_segment_clean). */

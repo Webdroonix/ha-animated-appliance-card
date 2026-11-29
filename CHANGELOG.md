@@ -1,5 +1,8 @@
 # Changelog
 
+## 3.6.1
+- Naprawa: mapa 3D była „płaska” (bez ścian i robota 3D), gdy karta pokazywała pokoje – warstwa podświetlenia pokoi spłaszczała scenę 3D w przeglądarce. Lepsze dopasowanie rozmiaru mapy.
+
 ## 3.6.0
 - Mapa 3D: przytrzymaj nazwę pokoju → robot sprząta ten pokój (Roborock `app_segment_clean`, z potwierdzeniem); opcje `room_clean`, `clean_repeat`, `clean_service`/`clean_data` dla innych robotów.
 

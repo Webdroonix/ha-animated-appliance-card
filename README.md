@@ -16,6 +16,7 @@ działa z każdym urządzeniem, które ma w HA encję ze stanem.
 
 | Wersja | Zmiany |
 |---|---|
+| **3.6.1** | Naprawa: mapa 3D znowu ma ściany i robota 3D także z podświetleniem pokoi |
 | **3.6.0** | 🧹 Przytrzymaj nazwę pokoju na mapie 3D → robot jedzie posprzątać ten pokój |
 | **3.5.1** | Mapa 3D mieści się w karcie (także na telefonie), podpisy pokoi tylko w dużym widoku |
 | **3.5.0** | 🏠 **Cały dom na mapie 3D**: pokoje z mapy robota same łączą się z obszarami HA po nazwie – pokój świeci, gdy pali się w nim światło, mruga przy ruchu, nad pokojem nazwa, temperatura, 🚪 otwarte drzwi; kliknięcie nazwy włącza/wyłącza światła w pokoju; `map_layout: full` – duża mapa na cały widok |
