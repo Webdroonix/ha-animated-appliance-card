@@ -1,12 +1,12 @@
 /*
- * Animated Appliance Card – animowana karta AGD (pralki, suszarki, zmywarki, lodówki, piekarniki) dla Home Assistant
+ * Animated Appliance Card – animowana karta AGD (pralki, suszarki, zmywarki, lodówki, piekarniki, piece gazowe) dla Home Assistant
  * https://github.com/Webdroonix/ha-animated-appliance-card  (MIT)
  *
  * Rysunki są generowane w przeglądarce (SVG + SMIL): typ urządzenia (od przodu / od góry EU / od góry US),
  * styl (kolory i układ typowe dla marek – bez logo) i etap (pranie, para, płukanie, wirowanie, suszenie...).
  * Obrazek zmienia się tylko przy zmianie etapu, więc animacja nie zaczyna się od nowa przy każdej aktualizacji.
  */
-const ALC_VERSION = "3.1.3";
+const ALC_VERSION = "3.2.0";
 
 /* ============================== TEKSTY ============================== */
 const ALC_T = {
@@ -30,6 +30,8 @@ const ALC_T = {
     s_dish_dry: "Suszenie", s_preheat: "Nagrzewanie", s_cook: "Pieczenie",
     m_conventional: "Góra-dół", m_fan: "Termoobieg", m_grill: "Grill", m_steam: "Para", m_clean: "Czyszczenie", m_warm: "Podgrzewanie",
     m_defrost: "Rozmrażanie", m_bottom: "Grzałka dolna", m_top: "Grzałka górna",
+    boiler: "Piec gazowy", ch: "Grzeje dom", dhw: "Grzeje wodę", frost: "Ochrona przed mrozem", b_idle: "Czuwa", b_off: "Wyłączony",
+    d_ch: "CO", d_dhw: "CWU", d_frost: "MRÓZ", modulation: "moc", supply: "zasilanie", hot_water: "woda", pump_on: "pompa pracuje",
   },
   en: {
     washer: "Washer", dryer: "Dryer",
@@ -51,6 +53,8 @@ const ALC_T = {
     s_dish_dry: "Dry", s_preheat: "Preheat", s_cook: "Cook",
     m_conventional: "Top & bottom", m_fan: "Fan oven", m_grill: "Grill", m_steam: "Steam", m_clean: "Self-clean", m_warm: "Keep warm",
     m_defrost: "Defrost", m_bottom: "Bottom heat", m_top: "Top heat",
+    boiler: "Boiler", ch: "Heating", dhw: "Hot water", frost: "Frost protection", b_idle: "Standby", b_off: "Off",
+    d_ch: "HEAT", d_dhw: "DHW", d_frost: "FROST", modulation: "power", supply: "flow", hot_water: "water", pump_on: "pump running",
   },
   de: {
     washer: "Waschmaschine", dryer: "Trockner",
@@ -64,6 +68,8 @@ const ALC_T = {
     s_wash: "Waschen", s_rinse: "Spülen", s_spin: "Schleudern", s_dry: "Trocknen", s_cool: "Abkühlen", s_anticrease: "Knitterschutz",
     end_at: "Ende ca.", rpm: "U/min", cold: "kalt", take_out: "Wäsche herausnehmen 👕", idle_hint: "Programm wählen und Start drücken",
     off_hint: "Gerät ist ausgeschaltet", program: "Programm", steam_on: "mit Dampf", cycle: "Zyklus",
+    boiler: "Heizkessel", ch: "Heizt", dhw: "Warmwasser", frost: "Frostschutz", b_idle: "Bereitschaft", b_off: "Aus",
+    d_ch: "HEIZEN", d_dhw: "WW", d_frost: "FROST", modulation: "Leistung", supply: "Vorlauf", hot_water: "Wasser", pump_on: "Pumpe läuft",
   },
 };
 
@@ -72,7 +78,7 @@ const ALC_ACCENT = {
   steam: "#e0e0e0", rinse: "#80deea", drain: "#64b5f6", spin: "#b388ff", dry: "#ffb74d", cool: "#90caf9",
   anticrease: "#90caf9", done: "#81c784", pause: "#ffb300", door: "#90a4ae", error: "#e57373", unavailable: "#78909c",
   preheat: "#ffab40", cook: "#ff7043", oven_cool: "#90a4ae", clean: "#ff6d00", cooling: "#4fc3f7", boost: "#40c4ff", eco: "#81c784",
-  alarm: "#e57373", fridge_door: "#ff7043",
+  alarm: "#e57373", fridge_door: "#ff7043", ch: "#ff7043", dhw: "#ffab40", frost: "#81d4fa",
 };
 
 /* ============================== STYLE (kolory/układ typowe dla marek, bez logo) ============================== */
@@ -118,6 +124,10 @@ const ALC_STYLES = {
   ge: { ..._W, body: "#7a8187", body2: "#4c5257", panel: "#3c4247", line: "#5b6267", ring: "#3a3f44", ring2: "#9aa2a8",
     dial: "#b8c0c5", dialEdge: "#dde2e5", disp: "#0b0d0f", dialPos: "both", feet: "#333", handle: "#999" },
 };
+ALC_STYLES.viessmann = { ..._W, strip: "#3a3f44", disp: "#0b0d0f", dial: "#cfd4d8", dialEdge: "#7d858c" };
+ALC_STYLES.vaillant = { ..._W, strip: "#e6eaec", ring: "#00917e", disp: "#0f1a17", dialEdge: "#00917e" };
+ALC_STYLES.buderus = { ..._W, strip: "#2f3e4c", disp: "#0b1015", dialEdge: "#9aa3aa" };
+ALC_STYLES.junkers = { ..._W, strip: "#d9dee2", ring: "#5f666c", disp: "#121619" };
 ALC_STYLES.samsung_black = { ...ALC_STYLES.black, ring: "#15181a", ring2: "#7c858c", dialCenter: "#15181a" };
 ALC_STYLES.lg_black = { ...ALC_STYLES.black, body: "#2f3337", ring: "#0f1113", ring2: "#9aa2a8", dialCenter: "#0f1113" };
 const ALC_DEFAULT_MODEL = { maytag: "top_us", whirlpool_us: "top_us", ge: "top_us" };
@@ -483,6 +493,7 @@ function alcDraw({ dev, model, style, stage, label, accent, vmax, steam, impelle
   const s = style;
   if (dev === "dishwasher") return dishwasherSvg(s, model, stage, label, accent);
   if (dev === "fridge") return fridgeSvg(s, model, stage, label, accent, extra);
+  if (dev === "boiler") return boilerSvg(s, model, stage, label, accent, extra);
   if (dev === "oven") return ovenSvg(s, model, stage === "oven_cool" ? "cool" : stage, label, accent, extra);
   if (dev === "washer" && (model === "top_us" || model === "top_eu")) {
     const kind = model === "top_us" ? "us" : "eu";
@@ -698,6 +709,90 @@ function ovenSvg(s, model, stage, label, accent, o) {
   b += `<rect x="14" y="222" width="172" height="10" rx="3" fill="${s.body2}"/>`;
   return wrapSvg(grads(s) + APP_DEFS + `<clipPath id="win"><rect x="${W.x}" y="${W.y}" width="${W.w}" height="${W.h}" rx="6"/></clipPath>`, b);
 }
+
+/* ============================== PIEC GAZOWY (kocioł wiszący) ============================== */
+// o: { mod (0..1), pump, flow:{ch,dhw}, temp, tank }
+function pipeFlow(x, y0, y1, col, on, up, speed = 1) {
+  const len = y1 - y0;
+  let p = `<rect x="${x - 3.5}" y="${y0}" width="7" height="${len}" rx="2" fill="${col}"/>` +
+    `<rect x="${x - 5}" y="${y0 + len * 0.45}" width="10" height="6" rx="1.5" fill="#b0bec5"/>`;
+  if (on) p += `<path d="M${x} ${y0 + 2} V${y1 - 2}" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="3 6" opacity=".75"><animate attributeName="stroke-dashoffset" values="${up ? "0;18" : "18;0"}" dur="${f2(0.9 / speed)}s" repeatCount="indefinite"/></path>`;
+  return p;
+}
+function boilerSvg(s, model, stage, label, accent, o) {
+  const burn = ["ch", "dhw"].includes(stage);
+  const mod = burn ? Math.max(0.3, Math.min(1, o.mod ?? 0.6)) : 0;
+  const tank = model === "system";
+  const bx = tank ? 30 : 45, bw = 110;
+  const wx = bx + 25, wy = 48, ww = 60, wh = 80;
+  let b = "";
+  // komin
+  b += `<rect x="${bx + 43}" y="0" width="24" height="16" rx="3" fill="#b0bec5"/><rect x="${bx + 40}" y="12" width="30" height="5" rx="2" fill="#90a4ae"/>`;
+  if (burn) b += steamPuffs([[bx + 55, 2, -26, 2.6, 0, 3, 9], [bx + 51, 2, -24, 3, 1.1, 3, 8], [bx + 59, 2, -28, 2.8, 1.9, 2, 9]], "#eceff1", 0.5);
+  // obudowa
+  b += `<rect x="${bx}" y="16" width="${bw}" height="176" rx="12" fill="url(#body)" stroke="${s.line}" stroke-width=".8"/>`;
+  b += `<path d="M${bx} 150 h${bw} v30 a12 12 0 0 1 -12 12 h-${bw - 24} a12 12 0 0 1 -12 -12z" fill="${s.strip || s.panel}"/>`;
+  b += `<rect x="${bx + 27}" y="157" width="56" height="22" rx="4" fill="${s.disp}"/>` + dispText(bx + 55, 172, label, accent, 50);
+  b += [0, 1, 2].map((i) => `<circle cx="${bx + 14 + i * 0}" cy="${160 + i * 8}" r="2" fill="${s.dialEdge}"/>`).join("") +
+    `<circle cx="${bx + 96}" cy="168" r="6" fill="${s.dial}" stroke="${s.dialEdge}" stroke-width="1.5"/>`;
+  // okno komory spalania
+  b += `<rect x="${wx - 4}" y="${wy - 4}" width="${ww + 8}" height="${wh + 8}" rx="10" fill="${s.ring}"/>`;
+  b += `<g clip-path="url(#win)"><rect x="${wx}" y="${wy}" width="${ww}" height="${wh}" fill="url(#cav)"/>`;
+  // wymiennik ciepła (spirala)
+  for (let i = 0; i < 4; i++) b += `<path d="M${wx + 6} ${wy + 12 + i * 12} h${ww - 12}" stroke="${burn ? "#ff8a65" : "#6d4c41"}" stroke-width="5" stroke-linecap="round" opacity="${burn ? 0.9 : 0.7}">${burn ? `<animate attributeName="stroke" values="#ff8a65;#ffab40;#ff8a65" dur="${f2(2 + i * 0.3)}s" repeatCount="indefinite"/>` : ""}</path>`;
+  if (burn) b += `<rect x="${wx}" y="${wy}" width="${ww}" height="${wh}" fill="url(#ovenGlow)" opacity="${f2(0.4 + mod * 0.6)}"><animate attributeName="opacity" values="${f2(0.3 + mod * 0.5)};${f2(0.5 + mod * 0.5)};${f2(0.3 + mod * 0.5)}" dur="1.8s" repeatCount="indefinite"/></rect>`;
+  // palnik + płomienie
+  const by = wy + wh - 14;
+  b += `<rect x="${wx + 6}" y="${by}" width="${ww - 12}" height="7" rx="3.5" fill="#78909c"/>`;
+  if (burn) {
+    const fh = 8 + mod * 22;
+    for (let i = 0; i < 7; i++) {
+      const fx = wx + 10 + i * ((ww - 20) / 6), d = f2(0.35 + (i % 3) * 0.12);
+      b += `<g transform="translate(${f1(fx)} ${by})"><path d="M-4 0 Q-5 -${f1(fh * 0.5)} 0 -${f1(fh)} Q5 -${f1(fh * 0.5)} 4 0z" fill="url(#flame)"><animateTransform attributeName="transform" type="scale" values="1 1;.85 ${f2(0.75 + (i % 2) * 0.1)};1.05 1.08;1 1" dur="${d}s" repeatCount="indefinite"/></path>` +
+        `<path d="M-2 0 Q-2.5 -${f1(fh * 0.3)} 0 -${f1(fh * 0.55)} Q2.5 -${f1(fh * 0.3)} 2 0z" fill="#80d8ff" opacity=".9"><animateTransform attributeName="transform" type="scale" values="1 1;.9 .8;1 1" dur="${d}s" repeatCount="indefinite"/></path></g>`;
+    }
+  } else if (stage !== "off") {
+    b += `<circle cx="${wx + ww / 2}" cy="${by - 2}" r="1.6" fill="#40c4ff" opacity=".7"><animate attributeName="opacity" values=".7;.2;.7" dur="3s" repeatCount="indefinite"/></circle>`;
+  }
+  if (stage === "frost") b += `<text x="${wx + ww / 2}" y="${wy + wh / 2 + 6}" text-anchor="middle" font-size="22" fill="#81d4fa">❄<animate attributeName="opacity" values="1;.3;1" dur="2s" repeatCount="indefinite"/></text>`;
+  if (stage === "error") b += `<g transform="translate(${wx + ww / 2 - 100} ${wy + wh / 2 - 140})">${errIco}</g>`;
+  b += `</g><rect x="${wx}" y="${wy}" width="${ww}" height="${wh}" rx="6" fill="url(#glassSheen)"/>`;
+  // pompa obiegowa
+  const px = bx + bw - 16, py = 136;
+  b += `<circle cx="${px}" cy="${py}" r="9" fill="#37474f" stroke="${s.line}"/><g>${o.pump ? `<animateTransform attributeName="transform" type="rotate" from="0 ${px} ${py}" to="360 ${px} ${py}" dur=".6s" repeatCount="indefinite"/>` : ""}` +
+    [0, 120, 240].map((a) => `<path d="M${px} ${py} q3 -3 0 -7" stroke="${o.pump ? "#4fc3f7" : "#90a4ae"}" stroke-width="2.4" fill="none" stroke-linecap="round" transform="rotate(${a} ${px} ${py})"/>`).join("") + `</g>`;
+  // rury pod kotłem: CO zasilanie, CWU, gaz, zimna woda, CO powrót
+  const ch = o.flow.ch, dhw = o.flow.dhw, heat = stage === "ch";
+  const xs = [bx + 17, bx + 36, bx + 55, bx + 74, bx + 93];
+  b += pipeFlow(xs[0], 192, 248, "#e57373", ch, false, 0.6 + mod) + pipeFlow(xs[1], 192, 248, "#ffab91", dhw, false, 1.3) +
+    pipeFlow(xs[2], 192, 248, "#fdd835", burn, true, 0.5 + mod) + pipeFlow(xs[3], 192, 248, "#64b5f6", dhw, true, 1.3) +
+    pipeFlow(xs[4], 192, 248, "#90caf9", ch, true, 0.6 + mod);
+  // kaloryfer (prawa strona) – grzeje przy CO
+  const rx = tank ? 150 : 162, ry = 60;
+  if (!tank) {
+    b += `<rect x="${rx}" y="${ry}" width="34" height="5" rx="2" fill="${s.line}"/>`;
+    for (let i = 0; i < 5; i++) b += `<rect x="${rx + 1 + i * 6.6}" y="${ry + 4}" width="5.4" height="50" rx="2.7" fill="${heat ? "#ef9a9a" : "#eceff1"}" stroke="${s.line}" stroke-width=".6">${heat ? `<animate attributeName="fill" values="#eceff1;#ef9a9a;#e57373;#ef9a9a" dur="6s" repeatCount="indefinite"/>` : ""}</rect>`;
+    if (heat) b += [0, 1, 2].map((i) => `<path d="M${rx + 7 + i * 10} ${ry - 4} q-4 -6 0 -12 q4 -6 0 -12" stroke="#ff8a65" stroke-width="2" fill="none" stroke-linecap="round" opacity="0"><animate attributeName="opacity" values="0;.9;0" dur="2.2s" begin="${f2(i * 0.7)}s" repeatCount="indefinite"/><animateTransform attributeName="transform" type="translate" values="0 6;0 -6" dur="2.2s" begin="${f2(i * 0.7)}s" repeatCount="indefinite"/></path>`).join("");
+  } else {
+    // zasobnik CWU obok kotła
+    const tx = 150, tw = 44;
+    b += `<rect x="${tx}" y="70" width="${tw}" height="150" rx="16" fill="url(#body)" stroke="${s.line}" stroke-width=".8"/>`;
+    const lvl = Math.max(0.1, Math.min(1, ((o.tank ?? 45) - 15) / 45));
+    b += `<clipPath id="tankc"><rect x="${tx + 6}" y="80" width="${tw - 12}" height="130" rx="10"/></clipPath><g clip-path="url(#tankc)"><rect x="${tx + 6}" y="80" width="${tw - 12}" height="130" fill="#64b5f6"/>` +
+      `<rect x="${tx + 6}" y="80" width="${tw - 12}" height="${f1(130 * lvl)}" fill="#ef5350" opacity=".85">${dhw ? `<animate attributeName="height" values="${f1(130 * lvl)};${f1(130 * Math.min(1, lvl + 0.15))};${f1(130 * lvl)}" dur="5s" repeatCount="indefinite"/>` : ""}</rect></g>` +
+      (o.tank != null ? `<text x="${tx + tw / 2}" y="66" text-anchor="middle" font-family="Arial" font-size="10" font-weight="700" fill="#ef9a9a">${Math.round(o.tank)}°</text>` : "");
+  }
+  // kran (lewa strona) – leci ciepła woda przy CWU
+  if (!tank) {
+    const kx = 8, ky = 96;
+    b += `<path d="M${kx} ${ky} h22 q6 0 6 6 v6" stroke="#b0bec5" stroke-width="5" fill="none" stroke-linecap="round"/><rect x="${kx + 10}" y="${ky - 8}" width="8" height="6" rx="2" fill="${dhw ? "#ef5350" : "#90a4ae"}"/>`;
+    if (dhw) b += stream([[kx + 28, 0], [kx + 28, 0.3], [kx + 28, 0.6]], ky + 10, 46, 3) + steamPuffs([[kx + 26, ky + 40, ky + 10, 2.4, 0, 2, 7], [kx + 30, ky + 44, ky + 14, 2.8, 1.2, 2, 6]], "#fff", 0.4);
+  }
+  if (stage === "off") b += `<rect x="${bx}" y="16" width="${bw}" height="176" rx="12" fill="#000" opacity=".25"/>`;
+  if (stage === "error") b = `<rect x="${bx - 4}" y="12" width="${bw + 8}" height="184" rx="15" fill="none" stroke="#e57373" stroke-width="3"><animate attributeName="opacity" values="1;.2;1" dur=".8s" repeatCount="indefinite"/></rect>` + b;
+  return wrapSvg(grads(s) + APP_DEFS + `<clipPath id="win"><rect x="${wx}" y="${wy}" width="${ww}" height="${wh}" rx="6"/></clipPath>` +
+    `<linearGradient id="flame" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#2979ff"/><stop offset=".35" stop-color="#40c4ff"/><stop offset=".7" stop-color="#ffab40"/><stop offset="1" stop-color="#ff6d00" stop-opacity=".6"/></linearGradient>`, b);
+}
 const APP_DEFS = `<linearGradient id="steel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#546e7a"/><stop offset="1" stop-color="#263238"/></linearGradient>
 <linearGradient id="glassSheen" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".16"/><stop offset=".4" stop-color="#fff" stop-opacity="0"/></linearGradient>
 <linearGradient id="frg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fafdff"/><stop offset="1" stop-color="#d6ecf7"/></linearGradient>
@@ -799,6 +894,7 @@ class AnimatedLaundryCard extends HTMLElement {
     if (dev === "fridge") return ["bottom_freezer", "top_freezer", "side_by_side", "french", "single"].includes(m) ? m : "bottom_freezer";
     if (dev === "dishwasher") return m === "builtin" || m === "built_in" ? "builtin" : "freestanding";
     if (dev === "oven") return "builtin";
+    if (dev === "boiler") return ["system", "tank", "with_tank"].includes(m) ? "system" : "combi";
     return { front: "front", front_eu: "front", eu: "front", top: "top_eu", top_eu: "top_eu", top_us: "top_us", us: dev === "dryer" ? "us" : "top_us", front_us: "front_us" }[m] || "front";
   }
   _build() {
@@ -896,8 +992,35 @@ class AnimatedLaundryCard extends HTMLElement {
     return { stage, mode: this._ovenMode(md?.state), modeObj: md };
   }
   _stage() {
-    const c = this._config, dev = ["dryer", "dishwasher", "fridge", "oven"].includes(c.device) ? c.device : "washer";
+    const c = this._config, dev = ["dryer", "dishwasher", "fridge", "oven", "boiler"].includes(c.device) ? c.device : "washer";
     const main = this._st(c.entity);
+    if (dev === "boiler") {
+      const num = (id) => { const v = parseFloat(this._st(id)?.state); return isNaN(v) ? null : v; };
+      const modv = num(c.modulation_entity);
+      const burner = this._on(c.burner_entity || c.entity) || (modv !== null && modv > 0);
+      const pump = this._on(c.pump_entity);
+      let ph = null;
+      const pt = this._st(c.phase_entity);
+      if (pt) {
+        const n = _norm(pt.state);
+        if (c.phase_map && (c.phase_map[pt.state] || c.phase_map[n])) ph = c.phase_map[pt.state] || c.phase_map[n];
+        else if (/alarm|error|fault|błąd|blad|usterk|stör/.test(n)) ph = "error";
+        else if (/wod|dhw|water|cwu|warmwas|sanit/.test(n)) ph = "dhw";
+        else if (/mróz|mroz|frost/.test(n)) ph = "frost";
+        else if (/dom|heat|grzej|^co$|_co_|^ch$|heiz|ogrzew/.test(n)) ph = "ch";
+        else if (/czuwa|idle|standby|bereit|ready/.test(n)) ph = "idle";
+      }
+      let stage;
+      if (!main || ["unavailable", "unknown"].includes(_norm(main.state))) stage = "unavailable";
+      else if (_norm(main.state) === "off" && main.entity_id.startsWith("climate.") && !burner) stage = "off";
+      else if (ph === "error") stage = "error";
+      else if (ph && ph !== "idle") stage = ph;
+      else if (burner) stage = this._on(c.dhw_entity) ? "dhw" : "ch";
+      else stage = this._on(c.frost_entity) ? "frost" : "idle";
+      if (ph === "idle" && burner) stage = this._on(c.dhw_entity) ? "dhw" : "ch";
+      const mod = modv === null ? (burner ? 0.6 : 0) : Math.round(Math.min(100, modv) / 10) / 10;
+      return { dev, stage, mod, pump, modv };
+    }
     if (dev === "fridge") {
       const any = (v) => (Array.isArray(v) ? v : v ? [v] : []).some((id) => this._on(id) || ["open", "opened"].includes(_norm(this._st(id)?.state)));
       const doorFridge = any(c.door_entity), doorFreezer = any(c.freezer_door_entity);
@@ -966,10 +1089,16 @@ class AnimatedLaundryCard extends HTMLElement {
     const vmax = Math.max(1.2, Math.min(4.5, (rpm / 1400) * 4));
     const lblKey = stage === "unavailable" ? "off" : dev === "dishwasher" && ["done", "wash", "prewash"].includes(stage) ? "dish_" + stage : stage;
     const noLabel = ["off", "idle", "cooling", "fridge_door", "boost", "eco", "alarm", "door"].includes(lblKey) && dev !== "washer" && dev !== "dryer";
-    const label = noLabel || lblKey === "off" || lblKey === "idle" ? (dev === "oven" && lblKey === "door" ? this._t("d_door") : "")
+    let label = noLabel || lblKey === "off" || lblKey === "idle" ? (dev === "oven" && lblKey === "door" ? this._t("d_door") : "")
       : stage === "done" && dev === "dryer" ? this._t("d_done_dryer") : this._t("d_" + lblKey);
     const accent = c.color || ALC_ACCENT[stage] || "#4fc3f7";
     const extra = {};
+    if (dev === "boiler") {
+      const sup = this._fmtT(c.supply_temp_entity);
+      if (!["off", "unavailable"].includes(stage)) label = sup !== null ? `${sup}°` : ["ch", "dhw", "frost"].includes(stage) ? this._t("d_" + stage) : "";
+      Object.assign(extra, { mod: info.mod, pump: info.pump, flow: { ch: stage === "ch" || (info.pump && !["dhw", "off", "unavailable"].includes(stage)), dhw: stage === "dhw" },
+        tank: this._fmtT(c.dhw_temp_entity) });
+    }
     if (dev === "fridge") Object.assign(extra, { doorFridge: info.doorFridge, doorFreezer: info.doorFreezer, tFridge: this._fmtT(c.fridge_temp_entity), tFreezer: this._fmtT(c.freezer_temp_entity) });
     if (dev === "oven") {
       const cv = (st) => (st === "oven_cool" ? "cool" : st === "unavailable" ? "off" : st);
@@ -986,11 +1115,11 @@ class AnimatedLaundryCard extends HTMLElement {
       e.img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
     }
     e.name.textContent = c.name || this._t(dev);
-    const stKey = { dishwasher: { dry: "dish_dry", done: "dish_done", wash: "dish_wash", prewash: "dish_prewash" }, oven: {} }[dev]?.[stage] || stage;
+    const stKey = { dishwasher: { dry: "dish_dry", done: "dish_done", wash: "dish_wash", prewash: "dish_prewash" }, oven: {}, boiler: { idle: "b_idle", off: "b_off" } }[dev]?.[stage] || stage;
     e.st.textContent = this._t(stKey);
     e.st.style.color = accent;
     e.fill.style.background = accent;
-    const active = ACTIVE.includes(stage) || ["preheat", "cook", "oven_cool", "clean"].includes(stage);
+    const active = ACTIVE.includes(stage) || ["preheat", "cook", "oven_cool", "clean"].includes(stage) || (dev === "boiler" && !["off", "unavailable"].includes(stage));
     const off = stage === "off" || stage === "unavailable";
 
     // program / tryb
@@ -1026,7 +1155,13 @@ class AnimatedLaundryCard extends HTMLElement {
     // szczegóły
     const det = [];
     let pct = null;
-    if (dev === "fridge") {
+    if (dev === "boiler") {
+      const sup = this._fmtT(c.supply_temp_entity), ww = this._fmtT(c.dhw_temp_entity);
+      if (["ch", "dhw"].includes(stage) && info.modv !== null) det.push(`🔥 ${this._t("modulation")} ${Math.round(info.modv)}%`);
+      if (sup !== null) det.push(`🌡 ${this._t("supply")} ${sup}°C`);
+      if (ww !== null) det.push(`🚿 ${this._t("hot_water")} ${ww}°C`);
+      if (info.pump && !["ch", "dhw"].includes(stage)) det.push(`🔄 ${this._t("pump_on")}`);
+    } else if (dev === "fridge") {
       const tf = this._fmtT(c.fridge_temp_entity), tz = this._fmtT(c.freezer_temp_entity);
       if (tf !== null) det.push(`${this._t("fridge")} ${tf}°C`);
       if (tz !== null) det.push(`${this._t("freezer")} ${tz}°C`);
@@ -1073,7 +1208,7 @@ class AnimatedLaundryCard extends HTMLElement {
       } else {
         if (this._tick) { clearInterval(this._tick); this._tick = null; }
         hint = stage === "done" ? (dev === "dishwasher" ? "take_out_dish" : dev === "oven" ? "food_ready" : "take_out")
-          : stage === "idle" && dev !== "oven" ? "idle_hint" : off && dev !== "fridge" ? "off_hint" : null;
+          : stage === "idle" && dev !== "oven" && dev !== "boiler" ? "idle_hint" : off && dev !== "fridge" ? "off_hint" : null;
         if (hint) { e.end.textContent = this._t(hint); e.end.classList.remove("hide"); } else e.end.classList.add("hide");
       }
     }
@@ -1099,7 +1234,7 @@ if (!customElements.get("animated-appliance-card")) {
   window.customCards.push({
     type: "animated-appliance-card",
     name: "Animated Appliance Card (AGD)",
-    description: "Animowane AGD: pralka, suszarka, zmywarka, lodówka, piekarnik – style marek, etapy na żywo",
+    description: "Animowane AGD: pralka, suszarka, zmywarka, lodówka, piekarnik, piec gazowy – style marek, etapy na żywo",
     preview: true,
     documentationURL: "https://github.com/Webdroonix/ha-animated-appliance-card",
   });

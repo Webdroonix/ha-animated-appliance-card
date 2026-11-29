@@ -116,6 +116,32 @@ second_setpoint_entity: sensor.piekarnik_setpoint_2
 divider_entity: binary_sensor.piekarnik_przegroda  # włożona przegroda = dwie komory
 ```
 
+## 🔥 Piec gazowy / kocioł (`device: boiler`)
+
+![Kocioł – etapy](images/boiler.png)
+![Kocioł – karta](images/boiler-card.png)
+
+Kocioł wiszący z okienkiem komory spalania: **płomień rośnie razem z modulacją palnika**, wymiennik się rozgrzewa, z komina leci para,
+kręci się pompa obiegowa, a w rurach pod kotłem płynie woda (CO zasilanie/powrót, ciepła woda, zimna woda, gaz).
+Przy grzaniu domu nagrzewa się kaloryfer, przy ciepłej wodzie leci woda z kranu. Stany: czuwa, grzeje dom, grzeje wodę, ochrona przed mrozem, błąd.
+`model`: `combi` (dwufunkcyjny, domyślnie) albo `system` (z zasobnikiem – pokazuje rozkład temperatury w zbiorniku).
+Style: `viessmann`, `vaillant`, `buderus`, `junkers`, `bosch`, `white`.
+
+```yaml
+type: custom:animated-appliance-card
+device: boiler
+style: viessmann
+entity: climate.vitodens_heating                      # albo binary_sensor palnika
+burner_entity: binary_sensor.vitodens_burner           # palnik on/off
+modulation_entity: sensor.vitodens_burner_modulation   # % – wielkość płomienia
+phase_entity: sensor.piec_stan                         # opcjonalnie tekst: "Grzeje dom" / "Grzeje wodę" / heating / dhw ...
+dhw_entity: binary_sensor.vitodens_dhw_active          # opcjonalnie: grzanie wody (gdy brak phase_entity)
+pump_entity: binary_sensor.vitodens_circulation_pump
+supply_temp_entity: sensor.vitodens_supply_temperature # na wyświetlaczu
+dhw_temp_entity: sensor.vitodens_dhw_storage_temperature
+frost_entity: binary_sensor.vitodens_frost_protection
+```
+
 ## Instalacja
 
 **HACS:** HACS → ⋮ → *Własne repozytoria* → wklej `https://github.com/Webdroonix/ha-animated-appliance-card`, kategoria **Dashboard** → zainstaluj → odśwież przeglądarkę.
