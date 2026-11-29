@@ -6,7 +6,7 @@
  * styl (kolory i układ typowe dla marek – bez logo) i etap (pranie, para, płukanie, wirowanie, suszenie...).
  * Obrazek zmienia się tylko przy zmianie etapu, więc animacja nie zaczyna się od nowa przy każdej aktualizacji.
  */
-const ALC_VERSION = "3.5.0";
+const ALC_VERSION = "3.5.1";
 
 /* ============================== TEKSTY ============================== */
 const ALC_T = {
@@ -1099,7 +1099,7 @@ class AnimatedLaundryCard extends HTMLElement {
         .bar i { display:block; height:100%; width:0; border-radius:3px; transition: width 1s ease; }
         .hide { display:none !important; }
         .pic.map { width:52%; max-width:${c.image_size || 280}px; aspect-ratio:1/1; }
-        .m3d { position:relative; width:100%; height:100%; perspective:700px; perspective-origin:50% 30%; }
+        .m3d { position:relative; width:100%; height:100%; perspective:700px; perspective-origin:50% 30%; overflow:hidden; contain:paint; isolation:isolate; border-radius:18px; -webkit-mask-image:-webkit-radial-gradient(white, black); }
         .m3d .fit { position:absolute; left:50%; top:52%; transform-style:preserve-3d; }
         .m3d .tilt { position:absolute; transform-style:preserve-3d; animation: alcSway 22s ease-in-out infinite; }
         .m3d .tilt.still { animation:none; }
@@ -1114,7 +1114,7 @@ class AnimatedLaundryCard extends HTMLElement {
         .m3d .bot .ring { inset:-35%; border:3px solid var(--alc-acc, #4fc3f7); opacity:0; }
         .m3d .bot.run .ring { animation: alcPing 1.8s ease-out infinite; }
         .m3d .bot.err .ring { border-color:#e57373; animation: alcPing 1s ease-out infinite; }
-        .pic.map.full { width:100%; max-width:none; aspect-ratio:auto; height:${c.map_height || 420}px; }
+        .pic.map.full { width:100%; max-width:none; aspect-ratio:auto; height:min(${c.map_height || 420}px, 105vw); }
         .wrap.full { flex-direction:column; align-items:stretch; }
         .m3d .room { position:absolute; transform-style:preserve-3d; pointer-events:none; }
         .m3d .glow { transition: opacity .8s ease; opacity:0; mix-blend-mode:screen; }
@@ -1644,7 +1644,8 @@ class AnimatedLaundryCard extends HTMLElement {
   _fitMap() {
     const m = this._mapData, box = this._el.m3d, fit = box.querySelector(".fit");
     if (!m || !fit) return;
-    const s = (Math.min(box.clientWidth, box.clientHeight) || 200) / Math.max(m.w, m.h) * 1.15;
+    const dg = Math.hypot(m.w, m.h), bw = box.clientWidth || 200, bh = box.clientHeight || 200;
+    const s = Math.min(bw / (dg * 0.98), bh / (dg * 0.74));
     fit.style.transform = `scale(${f2(s)})`;
   }
   _moreInfo(id) {
@@ -1701,7 +1702,7 @@ class AnimatedLaundryCard extends HTMLElement {
       const t = r.temp ? parseFloat(this._st(r.temp)?.state) : NaN;
       const g = box.querySelector(`.glow[data-room="${i}"]`), l = box.querySelector(`.lbl[data-room="${i}"]`);
       if (g) { g.classList.toggle("on", lit); g.classList.toggle("motion", mot && !lit); }
-      if (l && this._config.room_labels !== false) {
+      if (l && (this._config.room_labels ?? this._config.map_layout === "full") !== false) {
         const info = [isNaN(t) ? "" : `${t.toFixed(1)}°`, lit ? "💡" : "", door ? "🚪" : "", mot ? "🏃" : ""].filter(Boolean).join(" ");
         const html = `${this._esc(r.name)}${info ? `<small>${info}</small>` : ""}`;
         if (l.innerHTML !== html) l.innerHTML = html;

@@ -16,6 +16,7 @@ działa z każdym urządzeniem, które ma w HA encję ze stanem.
 
 | Wersja | Zmiany |
 |---|---|
+| **3.5.1** | Mapa 3D mieści się w karcie (także na telefonie), podpisy pokoi tylko w dużym widoku |
 | **3.5.0** | 🏠 **Cały dom na mapie 3D**: pokoje z mapy robota same łączą się z obszarami HA po nazwie – pokój świeci, gdy pali się w nim światło, mruga przy ruchu, nad pokojem nazwa, temperatura, 🚪 otwarte drzwi; kliknięcie nazwy włącza/wyłącza światła w pokoju; `map_layout: full` – duża mapa na cały widok |
 | 3.4.0 | 🗺 **Mapa 3D robota sprzątającego** (`map_entity`): prawdziwa mapa z robota (Roborock, Dreame, Xiaomi, Valetudo…) z wyciągniętymi w górę ścianami, kolorami pokoi, robotem 3D z kręcącym się lidarem i falą przy sprzątaniu, mapa powoli się obraca; odświeża się razem z mapą w HA |
 | 3.3.0 | 🌀 **Pompa ciepła** (`heat_pump`): kręcący się wentylator (prędkość z mocy/sprężarki), odszranianie ze szronem i parą, grzanie / CWU / chłodzenie, zasobnik, kaloryfer · ❄ **Klimatyzacja** (`ac`): falująca klapka (swing), nawiew zależny od biegu wentylatora, chłodzenie / grzanie / osuszanie / wentylacja, termometr pokojowy · 🤖 **Robot sprzątający** (`vacuum`): jeździ zygzakiem po pokoju, kręcą się szczotki, ślad mopa, powrót do bazy, ładowanie, bateria, pokój i metraż · nowe style: `daikin`, `mitsubishi`, `panasonic`, `nibe`, `gree`, `roborock`, `dreame` |

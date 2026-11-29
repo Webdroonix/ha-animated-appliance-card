@@ -1,5 +1,8 @@
 # Changelog
 
+## 3.5.1
+- Mapa 3D mieści się w karcie (także na telefonie) i nie wychodzi poza jej krawędzie; podpisy pokoi domyślnie tylko w dużym widoku (`map_layout: full`).
+
 ## 3.5.0
 - Cały dom na mapie 3D: pokoje z mapy robota (Roborock `get_maps` + kolory segmentów) dopasowane do obszarów HA po nazwie; podświetlenie przy włączonym świetle, mruganie przy ruchu, temperatura, otwarte drzwi; kliknięcie nazwy pokoju przełącza światła.
 - `map_layout: full`, `map_height`, `map_select_entity`, `rooms`, `room_labels`.
