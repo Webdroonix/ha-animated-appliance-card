@@ -5,6 +5,13 @@ działa z każdą pralką i suszarką, która ma w HA encję ze stanem.
 
 *An animated washer & dryer card for Home Assistant that shows what is happening inside the drum – works with any washer or dryer.* (English below)
 
+
+![Pranie, płukanie, wirowanie, suszenie](images/pralka-etapy.png)
+
+| Inne stany | Na telefonie |
+|---|---|
+| ![Pobór wody, pauza, koniec, antygniecenie](images/inne-stany.png) | ![Telefon](images/telefon.png) |
+
 | Etap | Co widać |
 |---|---|
 | 🚰 Pobór wody | woda leje się z góry, poziom rośnie |
@@ -127,6 +134,8 @@ Pralka bez integracji? Wystarczy gniazdko z pomiarem mocy i sensor szablonowy (`
 ---
 
 ## English
+
+![English](images/english.png)
 
 Animated washer/dryer card. Shows filling, washing (drum turns ~9 s one way, pauses, reverses), rinsing,
 spin start-up (tumble → distribute → accelerate → full speed, speed follows the selected rpm), drying,
