@@ -1,5 +1,11 @@
 # Changelog
 
+## 3.3.0
+- `device: heat_pump` – pompa ciepła: wentylator jednostki zewnętrznej (prędkość z `compressor_entity` lub `power_entity`), wydmuch zimnego/ciepłego powietrza, odszranianie (szron, para, kapanie), rury, moduł z zasobnikiem CWU, kaloryfer (grzanie/chłodzenie), kran; temperatura zewnętrzna, zasilanie, CWU, COP.
+- `device: ac` – klimatyzacja ścienna: klapka (swing), nawiew zależny od `fan_mode`, chłodzenie / grzanie / osuszanie / wentylacja / utrzymywanie temperatury, termometr pokojowy, wilgotność.
+- `device: vacuum` – robot sprzątający: jazda zygzakiem, szczotki, ślad mopa, powrót do bazy, ładowanie, bateria, pokój, metraż, postęp; `model: station`.
+- Nowe style: daikin, mitsubishi, panasonic, nibe, gree, roborock, dreame.
+
 ## 3.2.0
 - Nowe urządzenie `device: boiler` – piec gazowy / kocioł wiszący:
   - płomień w okienku komory spalania, wielkość zależna od modulacji palnika (`modulation_entity`),

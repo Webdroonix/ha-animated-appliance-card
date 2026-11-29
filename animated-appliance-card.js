@@ -6,7 +6,7 @@
  * styl (kolory i układ typowe dla marek – bez logo) i etap (pranie, para, płukanie, wirowanie, suszenie...).
  * Obrazek zmienia się tylko przy zmianie etapu, więc animacja nie zaczyna się od nowa przy każdej aktualizacji.
  */
-const ALC_VERSION = "3.2.0";
+const ALC_VERSION = "3.3.0";
 
 /* ============================== TEKSTY ============================== */
 const ALC_T = {
@@ -31,6 +31,10 @@ const ALC_T = {
     m_conventional: "Góra-dół", m_fan: "Termoobieg", m_grill: "Grill", m_steam: "Para", m_clean: "Czyszczenie", m_warm: "Podgrzewanie",
     m_defrost: "Rozmrażanie", m_bottom: "Grzałka dolna", m_top: "Grzałka górna",
     boiler: "Piec gazowy", ch: "Grzeje dom", dhw: "Grzeje wodę", frost: "Ochrona przed mrozem", b_idle: "Czuwa", b_off: "Wyłączony",
+    heat_pump: "Pompa ciepła", ac: "Klimatyzacja", vacuum: "Robot sprzątający", defrost: "Odszranianie", d_defrost: "ODSZR.",
+    ac_cool: "Chłodzi", ac_heat: "Grzeje", ac_dry: "Osusza", ac_fan: "Wentyluje", ac_idle: "Trzyma temperaturę",
+    cleaning: "Sprząta", returning: "Wraca do bazy", docked: "W bazie", charging: "Ładuje się", v_idle: "Czeka",
+    fan_l: "nawiew", swing_on: "klapka w ruchu", outdoor: "na zewnątrz", compressor: "sprężarka", battery: "bateria", mop: "mopuje", cleaned: "posprzątane", v_hint: "Gotowa do sprzątania",
     d_ch: "CO", d_dhw: "CWU", d_frost: "MRÓZ", modulation: "moc", supply: "zasilanie", hot_water: "woda", pump_on: "pompa pracuje",
   },
   en: {
@@ -54,6 +58,10 @@ const ALC_T = {
     m_conventional: "Top & bottom", m_fan: "Fan oven", m_grill: "Grill", m_steam: "Steam", m_clean: "Self-clean", m_warm: "Keep warm",
     m_defrost: "Defrost", m_bottom: "Bottom heat", m_top: "Top heat",
     boiler: "Boiler", ch: "Heating", dhw: "Hot water", frost: "Frost protection", b_idle: "Standby", b_off: "Off",
+    heat_pump: "Heat pump", ac: "Air conditioner", vacuum: "Robot vacuum", defrost: "Defrosting", d_defrost: "DEFROST",
+    ac_cool: "Cooling", ac_heat: "Heating", ac_dry: "Drying", ac_fan: "Fan", ac_idle: "Holding temperature",
+    cleaning: "Cleaning", returning: "Returning to dock", docked: "Docked", charging: "Charging", v_idle: "Idle",
+    fan_l: "fan", swing_on: "swing", outdoor: "outside", compressor: "compressor", battery: "battery", mop: "mopping", cleaned: "cleaned", v_hint: "Ready to clean",
     d_ch: "HEAT", d_dhw: "DHW", d_frost: "FROST", modulation: "power", supply: "flow", hot_water: "water", pump_on: "pump running",
   },
   de: {
@@ -69,6 +77,10 @@ const ALC_T = {
     end_at: "Ende ca.", rpm: "U/min", cold: "kalt", take_out: "Wäsche herausnehmen 👕", idle_hint: "Programm wählen und Start drücken",
     off_hint: "Gerät ist ausgeschaltet", program: "Programm", steam_on: "mit Dampf", cycle: "Zyklus",
     boiler: "Heizkessel", ch: "Heizt", dhw: "Warmwasser", frost: "Frostschutz", b_idle: "Bereitschaft", b_off: "Aus",
+    heat_pump: "Wärmepumpe", ac: "Klimaanlage", vacuum: "Saugroboter", defrost: "Abtauen", d_defrost: "ABTAUEN",
+    ac_cool: "Kühlt", ac_heat: "Heizt", ac_dry: "Entfeuchtet", ac_fan: "Lüftet", ac_idle: "Hält Temperatur",
+    cleaning: "Reinigt", returning: "Fährt zur Station", docked: "In der Station", charging: "Lädt", v_idle: "Bereit",
+    fan_l: "Lüfter", swing_on: "Swing", outdoor: "außen", compressor: "Verdichter", battery: "Akku", mop: "wischt", cleaned: "gereinigt", v_hint: "Bereit zum Reinigen",
     d_ch: "HEIZEN", d_dhw: "WW", d_frost: "FROST", modulation: "Leistung", supply: "Vorlauf", hot_water: "Wasser", pump_on: "Pumpe läuft",
   },
 };
@@ -78,7 +90,9 @@ const ALC_ACCENT = {
   steam: "#e0e0e0", rinse: "#80deea", drain: "#64b5f6", spin: "#b388ff", dry: "#ffb74d", cool: "#90caf9",
   anticrease: "#90caf9", done: "#81c784", pause: "#ffb300", door: "#90a4ae", error: "#e57373", unavailable: "#78909c",
   preheat: "#ffab40", cook: "#ff7043", oven_cool: "#90a4ae", clean: "#ff6d00", cooling: "#4fc3f7", boost: "#40c4ff", eco: "#81c784",
-  alarm: "#e57373", fridge_door: "#ff7043", ch: "#ff7043", dhw: "#ffab40", frost: "#81d4fa",
+  alarm: "#e57373", fridge_door: "#ff7043", ch: "#ff7043", dhw: "#ffab40", frost: "#81d4fa", defrost: "#b3e5fc",
+  ac_cool: "#4fc3f7", ac_heat: "#ff8a65", ac_dry: "#80deea", ac_fan: "#b0bec5", ac_idle: "#81c784",
+  cleaning: "#4fc3f7", returning: "#ffb74d", docked: "#81c784", charging: "#81c784",
 };
 
 /* ============================== STYLE (kolory/układ typowe dla marek, bez logo) ============================== */
@@ -128,6 +142,13 @@ ALC_STYLES.viessmann = { ..._W, strip: "#3a3f44", disp: "#0b0d0f", dial: "#cfd4d
 ALC_STYLES.vaillant = { ..._W, strip: "#e6eaec", ring: "#00917e", disp: "#0f1a17", dialEdge: "#00917e" };
 ALC_STYLES.buderus = { ..._W, strip: "#2f3e4c", disp: "#0b1015", dialEdge: "#9aa3aa" };
 ALC_STYLES.junkers = { ..._W, strip: "#d9dee2", ring: "#5f666c", disp: "#121619" };
+ALC_STYLES.daikin = { ..._W, strip: "#00a0e4", disp: "#0b0d0f" };
+ALC_STYLES.mitsubishi = { ..._W, strip: "#c9ced2", disp: "#0b0d0f" };
+ALC_STYLES.panasonic = { ..._W, strip: "#1b5aa6", disp: "#0b0d0f" };
+ALC_STYLES.nibe = { ..._W, strip: "#c8102e", disp: "#0b0d0f" };
+ALC_STYLES.gree = { ..._W, strip: "#9aa3aa" };
+ALC_STYLES.roborock = { ..._W, body: "#f2f4f6", body2: "#c9d0d5", ring: "#37474f" };
+ALC_STYLES.dreame = { ..._W, body: "#3b4045", body2: "#1d2125", panel: "#4a5056", line: "#7b838a", ring: "#9aa2a8", dial: "#5f676f" };
 ALC_STYLES.samsung_black = { ...ALC_STYLES.black, ring: "#15181a", ring2: "#7c858c", dialCenter: "#15181a" };
 ALC_STYLES.lg_black = { ...ALC_STYLES.black, body: "#2f3337", ring: "#0f1113", ring2: "#9aa2a8", dialCenter: "#0f1113" };
 const ALC_DEFAULT_MODEL = { maytag: "top_us", whirlpool_us: "top_us", ge: "top_us" };
@@ -493,6 +514,9 @@ function alcDraw({ dev, model, style, stage, label, accent, vmax, steam, impelle
   const s = style;
   if (dev === "dishwasher") return dishwasherSvg(s, model, stage, label, accent);
   if (dev === "fridge") return fridgeSvg(s, model, stage, label, accent, extra);
+  if (dev === "heat_pump") return heatPumpSvg(s, model, stage, label, accent, extra);
+  if (dev === "ac") return acSvg(s, model, stage, label, accent, extra);
+  if (dev === "vacuum") return vacuumSvg(s, model, stage, label, accent, extra);
   if (dev === "boiler") return boilerSvg(s, model, stage, label, accent, extra);
   if (dev === "oven") return ovenSvg(s, model, stage === "oven_cool" ? "cool" : stage, label, accent, extra);
   if (dev === "washer" && (model === "top_us" || model === "top_eu")) {
@@ -793,6 +817,146 @@ function boilerSvg(s, model, stage, label, accent, o) {
   return wrapSvg(grads(s) + APP_DEFS + `<clipPath id="win"><rect x="${wx}" y="${wy}" width="${ww}" height="${wh}" rx="6"/></clipPath>` +
     `<linearGradient id="flame" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#2979ff"/><stop offset=".35" stop-color="#40c4ff"/><stop offset=".7" stop-color="#ffab40"/><stop offset="1" stop-color="#ff6d00" stop-opacity=".6"/></linearGradient>`, b);
 }
+
+/* ============================== POMPA CIEPŁA (jednostka zewnętrzna + moduł wewnętrzny) ============================== */
+// o: { speed 0..1, flow:{ch,dhw}, tank, out }
+function heatPumpSvg(s, model, stage, label, accent, o) {
+  const run = ["ch", "dhw", "cool", "defrost"].includes(stage);
+  const sp = run && stage !== "defrost" ? Math.max(0.25, Math.min(1, o.speed ?? 0.6)) : 0;
+  const fx = 66, fy = 66, fr = 40;
+  let b = "";
+  // jednostka zewnętrzna
+  b += `<rect x="8" y="14" width="184" height="106" rx="10" fill="url(#body)" stroke="${s.line}" stroke-width=".8"/>`;
+  b += `<rect x="14" y="120" width="14" height="8" rx="2" fill="${s.feet}"/><rect x="172" y="120" width="14" height="8" rx="2" fill="${s.feet}"/>`;
+  // lamele po prawej
+  b += `<rect x="122" y="24" width="62" height="86" rx="5" fill="${s.panel}"/>` +
+    Array.from({ length: 9 }, (_, i) => `<path d="M126 ${30 + i * 9.4} h54" stroke="${s.line}" stroke-width="2.4" stroke-linecap="round"/>`).join("");
+  if (s.strip) b += `<rect x="122" y="104" width="62" height="5" rx="2" fill="${s.strip}"/>`;
+  // wentylator
+  b += `<circle cx="${fx}" cy="${fy}" r="${fr + 4}" fill="${s.ring}"/><circle cx="${fx}" cy="${fy}" r="${fr}" fill="#263238"/>`;
+  b += `<g>${sp ? `<animateTransform attributeName="transform" type="rotate" from="0 ${fx} ${fy}" to="360 ${fx} ${fy}" dur="${f2(1.5 - sp * 1.2)}s" repeatCount="indefinite"/>` : ""}` +
+    [0, 120, 240].map((a) => `<path d="M${fx} ${fy} C${fx + 8} ${fy - 10} ${fx + 6} ${fy - 30} ${fx - 4} ${fy - 36} C${fx - 12} ${fy - 24} ${fx - 10} ${fy - 8} ${fx} ${fy}z" fill="#78909c" transform="rotate(${a} ${fx} ${fy})"/>`).join("") +
+    `<circle cx="${fx}" cy="${fy}" r="6" fill="#90a4ae"/></g>`;
+  b += [14, 26, 38].map((r) => `<circle cx="${fx}" cy="${fy}" r="${r}" fill="none" stroke="${s.line}" stroke-width="1" opacity=".55"/>`).join("") +
+    `<path d="M${fx - fr} ${fy} h${fr * 2} M${fx} ${fy - fr} v${fr * 2}" stroke="${s.line}" stroke-width="1" opacity=".55"/>`;
+  // powietrze wydmuchiwane (grzanie → zimne, chłodzenie → ciepłe)
+  if (sp) {
+    const col = stage === "cool" ? "#ffab91" : "#81d4fa";
+    b += [0, 1, 2, 3].map((i) => `<path d="M${fx - 20} ${fy - 24 + i * 16} q-8 -4 -16 0 q-8 4 -16 0" stroke="${col}" stroke-width="3.2" fill="none" stroke-linecap="round" opacity="0"><animateTransform attributeName="transform" type="translate" values="10 0;-30 0" dur="${f2(1.9 - sp)}s" begin="${f2(i * 0.35)}s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;.9;0" dur="${f2(1.9 - sp)}s" begin="${f2(i * 0.35)}s" repeatCount="indefinite"/></path>`).join("");
+  }
+  // odszranianie: szron, para, kapanie
+  if (stage === "defrost") {
+    b += `<rect x="122" y="24" width="62" height="86" rx="5" fill="#e1f5fe" opacity=".55"><animate attributeName="opacity" values=".7;.15;.7" dur="4s" repeatCount="indefinite"/></rect>` +
+      [[134, 40], [158, 58], [146, 82], [172, 36], [170, 92]].map(([x, y], i) => `<text x="${x}" y="${y}" font-size="11" fill="#b3e5fc">❄<animate attributeName="opacity" values="1;.2;1" dur="${f2(2 + i * 0.4)}s" repeatCount="indefinite"/></text>`).join("") +
+      steamPuffs([[140, 24, -6, 2.6, 0, 3, 9], [162, 24, -8, 3, 1, 3, 10], [150, 24, -4, 2.8, 1.8, 2, 8]], "#fff", 0.5) +
+      stream([[136, 0], [156, 0.5], [176, 0.25]], 112, 10, 2);
+  }
+  if (o.out != null) b += `<text x="150" y="137" text-anchor="middle" font-family="Arial" font-size="10" font-weight="700" fill="#90a4ae">🌤 ${o.out}°</text>`;
+  // rury do domu
+  b += pipeFlow(86, 128, 160, stage === "cool" ? "#64b5f6" : "#e57373", run, true, 0.6 + sp) + pipeFlow(110, 128, 160, stage === "cool" ? "#e57373" : "#64b5f6", run, false, 0.6 + sp);
+  // moduł wewnętrzny z zasobnikiem
+  b += `<rect x="58" y="158" width="84" height="88" rx="12" fill="url(#body)" stroke="${s.line}" stroke-width=".8"/>`;
+  b += `<rect x="74" y="166" width="52" height="18" rx="4" fill="${s.disp}"/>` + dispText(100, 179, label, accent, 46);
+  const lvl = Math.max(0.1, Math.min(1, ((o.tank ?? 45) - 15) / 45));
+  b += `<clipPath id="tankc"><rect x="70" y="190" width="60" height="48" rx="8"/></clipPath><g clip-path="url(#tankc)"><rect x="70" y="190" width="60" height="48" fill="#64b5f6"/>` +
+    `<rect x="70" y="190" width="60" height="${f1(48 * lvl)}" fill="#ef5350" opacity=".85">${o.flow.dhw ? `<animate attributeName="height" values="${f1(48 * lvl)};${f1(48 * Math.min(1, lvl + 0.2))};${f1(48 * lvl)}" dur="5s" repeatCount="indefinite"/>` : ""}</rect></g>` +
+    (o.tank != null ? `<text x="100" y="219" text-anchor="middle" font-family="Arial" font-size="10" font-weight="700" fill="#fff">${Math.round(o.tank)}°</text>` : "");
+  // kaloryfer / ogrzewanie podłogowe
+  const heat = stage === "ch", cool = stage === "cool";
+  for (let i = 0; i < 5; i++) b += `<rect x="${155 + i * 7}" y="168" width="5.6" height="46" rx="2.8" fill="${heat ? "#ef9a9a" : cool ? "#bbdefb" : "#eceff1"}" stroke="${s.line}" stroke-width=".6">${heat ? `<animate attributeName="fill" values="#eceff1;#ef9a9a;#e57373;#ef9a9a" dur="6s" repeatCount="indefinite"/>` : ""}</rect>`;
+  if (heat || cool) b += [0, 1, 2].map((i) => `<path d="M${160 + i * 11} 162 q-4 -6 0 -12 q4 -6 0 -12" stroke="${heat ? "#ff8a65" : "#81d4fa"}" stroke-width="2" fill="none" stroke-linecap="round" opacity="0"><animate attributeName="opacity" values="0;.9;0" dur="2.2s" begin="${f2(i * 0.7)}s" repeatCount="indefinite"/><animateTransform attributeName="transform" type="translate" values="0 6;0 -6" dur="2.2s" begin="${f2(i * 0.7)}s" repeatCount="indefinite"/></path>`).join("");
+  // kran
+  b += `<path d="M8 176 h22 q6 0 6 6 v6" stroke="#b0bec5" stroke-width="5" fill="none" stroke-linecap="round"/><rect x="18" y="168" width="8" height="6" rx="2" fill="${o.flow.dhw ? "#ef5350" : "#90a4ae"}"/>`;
+  if (o.flow.dhw) b += stream([[36, 0], [36, 0.3], [36, 0.6]], 190, 40, 3);
+  if (stage === "error") b = `<rect x="4" y="10" width="192" height="114" rx="13" fill="none" stroke="#e57373" stroke-width="3"><animate attributeName="opacity" values="1;.2;1" dur=".8s" repeatCount="indefinite"/></rect>` + b + `<g transform="translate(-34 -74)">${errIco}</g>`;
+  if (stage === "off") b += `<rect x="8" y="14" width="184" height="106" rx="10" fill="#000" opacity=".25"/><rect x="58" y="158" width="84" height="88" rx="12" fill="#000" opacity=".25"/>`;
+  return wrapSvg(grads(s) + APP_DEFS, b);
+}
+
+/* ============================== KLIMATYZACJA (split ścienny) ============================== */
+// o: { fan 0..1, swing, cur, target }
+function acSvg(s, model, stage, label, accent, o) {
+  const on = !["off", "unavailable"].includes(stage);
+  const col = { ac_cool: "#81d4fa", ac_heat: "#ffab91", ac_dry: "#b3e5fc", ac_fan: "#cfd8dc", ac_idle: "#cfd8dc" }[stage] || "#cfd8dc";
+  const fan = Math.max(0.2, Math.min(1, o.fan ?? 0.5));
+  let b = "";
+  // jednostka ścienna
+  b += `<rect x="8" y="26" width="184" height="64" rx="20" fill="url(#body)" stroke="${s.line}" stroke-width=".8"/>`;
+  b += `<path d="M14 40 q86 -14 172 0" stroke="#fff" stroke-width="2" fill="none" opacity=".5"/>`;
+  if (s.strip) b += `<rect x="20" y="64" width="160" height="2" rx="1" fill="${s.strip}"/>`;
+  b += `<rect x="18" y="72" width="164" height="12" rx="6" fill="#263238"/>`;
+  // wyświetlacz
+  b += on ? `<text x="160" y="56" text-anchor="middle" font-family="Arial" font-size="13" font-weight="700" fill="${accent}">${label}</text>` : "";
+  b += `<circle cx="40" cy="52" r="2.5" fill="${on ? accent : "#90a4ae"}">${on ? `<animate attributeName="opacity" values="1;.4;1" dur="3s" repeatCount="indefinite"/>` : ""}</circle>`;
+  const ico = { ac_cool: "❄", ac_heat: "☀", ac_dry: "💧", ac_fan: "≋" }[stage];
+  if (ico) b += `<text x="54" y="56" font-size="11" fill="${col}">${ico}</text>`;
+  // klapka (opuszcza się w dół; przy „swing” faluje)
+  const fl = (h) => `M20 84 H180 L${f1(178 - h * 0.15)} ${f1(84 + h)} H${f1(22 + h * 0.15)} Z`;
+  b += `<path d="${fl(on ? 10 : 1)}" fill="${s.body2}" stroke="${s.line}" stroke-width=".6">` +
+    (on && o.swing ? `<animate attributeName="d" values="${fl(4)};${fl(15)};${fl(4)}" dur="6s" repeatCount="indefinite"/>` : "") + `</path>`;
+  // nadmuch
+  if (on && stage !== "ac_idle_off") {
+    const n = stage === "ac_idle" ? 3 : 6, dur = f2(2.6 - fan * 1.4);
+    for (let i = 0; i < n; i++) {
+      const x = 34 + i * (132 / (n - 1)), dx = (x - 100) * 0.35;
+      b += `<path d="M${f1(x)} 100 q6 12 0 24 q-6 12 0 24" stroke="${col}" stroke-width="${stage === "ac_idle" ? 1.6 : 2.6}" fill="none" stroke-linecap="round" opacity="0">` +
+        `<animateTransform attributeName="transform" type="translate" values="0 -6;${f1(dx)} 60" dur="${dur}s" begin="${f2(i * 0.27)}s" repeatCount="indefinite"/>` +
+        `<animate attributeName="opacity" values="0;.85;0" dur="${dur}s" begin="${f2(i * 0.27)}s" repeatCount="indefinite"/></path>`;
+    }
+    if (stage === "ac_dry") b += stream([[70, 0], [100, 0.4], [130, 0.8]], 100, 90, 3);
+    if (stage === "ac_cool") b += [0, 1, 2].map((i) => `<text x="${60 + i * 40}" y="100" font-size="10" fill="#e1f5fe" opacity="0">❄<animateTransform attributeName="transform" type="translate" values="0 0;${i % 2 ? 8 : -8} 80" dur="3s" begin="${i}s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;.9;0" dur="3s" begin="${i}s" repeatCount="indefinite"/></text>`).join("");
+  }
+  // termometr pokojowy
+  if (o.cur != null) {
+    const t = o.target ?? o.cur, diff = Math.max(-1, Math.min(1, (o.cur - t) / 5));
+    const r = 30, cx = 100, cy = 204, c = 2 * Math.PI * r;
+    b += `<circle cx="${cx}" cy="${cy}" r="${r + 6}" fill="${s.panel}" opacity=".9"/><circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${s.line}" stroke-width="5" opacity=".5"/>` +
+      `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${on ? col : "#90a4ae"}" stroke-width="5" stroke-linecap="round" stroke-dasharray="${f1(c * (0.35 + 0.3 * (1 - Math.abs(diff))))} ${f1(c)}" transform="rotate(-90 ${cx} ${cy})"/>` +
+      `<text x="${cx}" y="${cy + 6}" text-anchor="middle" font-family="Arial" font-size="17" font-weight="700" fill="${s.disp}">${Math.round(o.cur * 10) / 10}°</text>`;
+  }
+  if (stage === "error") b += `<g transform="translate(0 -88)">${errIco}</g>`;
+  if (stage === "off") b += `<rect x="8" y="26" width="184" height="64" rx="20" fill="#000" opacity=".2"/>`;
+  return wrapSvg(grads(s) + APP_DEFS, b);
+}
+
+/* ============================== ROBOT SPRZĄTAJĄCY (widok z góry) ============================== */
+// o: { battery, mop }
+function vacuumSvg(s, model, stage, label, accent, o) {
+  const bat = Math.max(0, Math.min(100, o.battery ?? 80));
+  let b = "";
+  // pokój
+  b += `<rect x="6" y="8" width="188" height="194" rx="14" fill="${s.panel}" opacity=".55" stroke="${s.line}" stroke-dasharray="4 4"/>`;
+  b += `<rect x="128" y="22" width="52" height="34" rx="6" fill="${s.line}" opacity=".35"/><rect x="20" y="150" width="40" height="38" rx="19" fill="${s.line}" opacity=".3"/>`;
+  // stacja dokująca
+  b += `<rect x="72" y="208" width="56" height="36" rx="8" fill="url(#body)" stroke="${s.line}"/><rect x="82" y="214" width="36" height="5" rx="2.5" fill="${["docked", "charging"].includes(stage) ? "#81c784" : "#90a4ae"}">${stage === "charging" ? `<animate attributeName="opacity" values="1;.3;1" dur="1.6s" repeatCount="indefinite"/>` : ""}</rect>`;
+  if (model === "station") b += `<rect x="64" y="226" width="72" height="20" rx="6" fill="${s.body2}"/>`;
+  const robot = (extra = "") => `<g>${extra}<circle r="24" fill="url(#body)" stroke="${s.line}" stroke-width="1"/><circle r="17" fill="${s.body2}" opacity=".6"/>` +
+    `<circle cy="-11" r="5.5" fill="${s.ring}"/><circle cy="-11" r="2.2" fill="${accent}"/>` +
+    `<rect x="-16" y="16" width="32" height="5" rx="2.5" fill="${s.dial}" opacity=".7"/>` +
+    (stage === "cleaning" ? [-1, 1].map((d) => `<g transform="translate(${d * 15} -17)"><g><animateTransform attributeName="transform" type="rotate" from="0" to="${d * 360}" dur=".4s" repeatCount="indefinite"/>${[0, 120, 240].map((a) => `<path d="M0 0 l0 -9" stroke="#90a4ae" stroke-width="1.4" transform="rotate(${a})"/>`).join("")}</g></g>`).join("") : "") + `</g>`;
+  if (stage === "cleaning") {
+    // ścieżka „zygzakiem” z mopem lub bez
+    const path = "M40 40 H160 V70 H40 V100 H160 V130 H40 V160 H160 V130 H40 V100 H160 V70 H40 Z";
+    b += `<path d="${path}" stroke="${o.mop ? "#81d4fa" : accent}" stroke-width="${o.mop ? 14 : 3}" fill="none" stroke-linejoin="round" opacity="${o.mop ? 0.28 : 0.35}" stroke-dasharray="900" stroke-dashoffset="900"><animate attributeName="stroke-dashoffset" values="900;0" dur="24s" repeatCount="indefinite"/></path>`;
+    b += [[60, 120], [150, 90], [95, 150]].map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="1.6" fill="${s.line}"><animate attributeName="opacity" values="1;1;0;0" keyTimes="0;${f2(0.3 + i * 0.2)};${f2(0.32 + i * 0.2)};1" dur="24s" repeatCount="indefinite"/></circle>`).join("");
+    b += `<g>${robot()}<animateMotion path="${path}" dur="24s" repeatCount="indefinite" rotate="auto"/></g>`;
+  } else if (stage === "returning") {
+    b += `<path d="M150 80 Q120 160 100 196" stroke="${accent}" stroke-width="2" stroke-dasharray="4 5" fill="none" opacity=".6"/>`;
+    b += `<g>${robot()}<animateMotion path="M150 80 Q120 160 100 186" dur="6s" repeatCount="indefinite" rotate="auto"/></g>`;
+  } else if (["docked", "charging", "idle", "off"].includes(stage)) {
+    b += `<g transform="translate(100 188) rotate(180)">${robot()}</g>`;
+    if (stage === "charging") b += `<text x="100" y="192" text-anchor="middle" font-size="12" fill="#81c784">⚡<animate attributeName="opacity" values="1;.3;1" dur="1.6s" repeatCount="indefinite"/></text>`;
+  } else {
+    b += `<g transform="translate(110 110) rotate(30)">${robot()}</g>`;
+    if (stage === "error") b += `<g transform="translate(10 -64)">${errIco}</g>`;
+    if (stage === "pause") b += `<g transform="translate(10 -62)">${pauseIco}</g>`;
+  }
+  // bateria
+  b += `<rect x="150" y="214" width="34" height="16" rx="3" fill="none" stroke="${s.line}" stroke-width="1.5"/><rect x="184" y="219" width="3" height="6" rx="1" fill="${s.line}"/>` +
+    `<rect x="152" y="216" width="${f1(30 * bat / 100)}" height="12" rx="2" fill="${bat > 30 ? "#81c784" : bat > 15 ? "#ffb74d" : "#e57373"}"/>` +
+    `<text x="167" y="242" text-anchor="middle" font-family="Arial" font-size="9" font-weight="700" fill="${s.line}">${Math.round(bat)}%</text>`;
+  return wrapSvg(grads(s) + APP_DEFS, b);
+}
 const APP_DEFS = `<linearGradient id="steel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#546e7a"/><stop offset="1" stop-color="#263238"/></linearGradient>
 <linearGradient id="glassSheen" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".16"/><stop offset=".4" stop-color="#fff" stop-opacity="0"/></linearGradient>
 <linearGradient id="frg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fafdff"/><stop offset="1" stop-color="#d6ecf7"/></linearGradient>
@@ -894,6 +1058,8 @@ class AnimatedLaundryCard extends HTMLElement {
     if (dev === "fridge") return ["bottom_freezer", "top_freezer", "side_by_side", "french", "single"].includes(m) ? m : "bottom_freezer";
     if (dev === "dishwasher") return m === "builtin" || m === "built_in" ? "builtin" : "freestanding";
     if (dev === "oven") return "builtin";
+    if (dev === "vacuum") return m === "station" ? "station" : "dock";
+    if (dev === "heat_pump" || dev === "ac") return "std";
     if (dev === "boiler") return ["system", "tank", "with_tank"].includes(m) ? "system" : "combi";
     return { front: "front", front_eu: "front", eu: "front", top: "top_eu", top_eu: "top_eu", top_us: "top_us", us: dev === "dryer" ? "us" : "top_us", front_us: "front_us" }[m] || "front";
   }
@@ -992,8 +1158,65 @@ class AnimatedLaundryCard extends HTMLElement {
     return { stage, mode: this._ovenMode(md?.state), modeObj: md };
   }
   _stage() {
-    const c = this._config, dev = ["dryer", "dishwasher", "fridge", "oven", "boiler"].includes(c.device) ? c.device : "washer";
+    const c = this._config, dev = ["dryer", "dishwasher", "fridge", "oven", "boiler", "heat_pump", "ac", "vacuum"].includes(c.device) ? c.device : "washer";
     const main = this._st(c.entity);
+    const unav = !main || ["unavailable", "unknown"].includes(_norm(main.state));
+    const numOf = (id) => { const v = parseFloat(this._st(id)?.state); return isNaN(v) ? null : v; };
+    if (dev === "ac") {
+      if (unav) return { dev, stage: "unavailable" };
+      const a = main.attributes || {}, mode = _norm(main.state), act = _norm(a.hvac_action);
+      let stage;
+      if (mode === "off" || act === "off") stage = "off";
+      else if (act === "cooling") stage = "ac_cool";
+      else if (act === "heating") stage = "ac_heat";
+      else if (act === "drying") stage = "ac_dry";
+      else if (act === "fan") stage = "ac_fan";
+      else if (act === "idle") stage = "ac_idle";
+      else stage = { cool: "ac_cool", heat: "ac_heat", dry: "ac_dry", fan_only: "ac_fan" }[mode] ||
+        ((a.current_temperature ?? 0) > (a.temperature ?? 99) ? "ac_cool" : "ac_heat");
+      const fm = _norm(a.fan_mode);
+      const fan = /turbo|high|max|strong|powerful|5/.test(fm) ? 1 : /med|mid|3/.test(fm) ? 0.6 : /low|quiet|silent|min|1|2/.test(fm) ? 0.3 : 0.55;
+      const swing = !!a.swing_mode && !/^off|stop|fixed/.test(_norm(a.swing_mode));
+      return { dev, stage, fan, swing, fm: a.fan_mode, cur: numOf(c.temperature_entity) ?? a.current_temperature ?? null, target: a.temperature ?? a.target_temp_high ?? null };
+    }
+    if (dev === "vacuum") {
+      if (unav) return { dev, stage: "unavailable" };
+      const n = _norm(main.state);
+      const bat = numOf(c.battery_entity) ?? main.attributes?.battery_level ?? null;
+      const chg = this._on(c.charging_entity) || /charg/.test(_norm(main.attributes?.status));
+      let stage = /clean|mop|vacuum|spot|segment|zone|room/.test(n) ? "cleaning" : /return|go_?home|back/.test(n) ? "returning" : /pause/.test(n) ? "pause"
+        : /error|stuck/.test(n) ? "error" : /dock|charg/.test(n) ? (chg || (bat !== null && bat < 100) ? "charging" : "docked") : n === "off" ? "off" : "idle";
+      return { dev, stage, battery: bat, mop: this._on(c.mop_entity) };
+    }
+    if (dev === "heat_pump") {
+      const comp = this._st(c.compressor_entity);
+      const cv = comp ? parseFloat(comp.state) : NaN;
+      const pw = numOf(c.power_entity);
+      const running = (comp && (this._on(c.compressor_entity) || cv > 0)) || (pw !== null && pw > (c.power_idle ?? 80)) ||
+        (!comp && pw === null && ["heating", "cooling"].includes(_norm(main?.attributes?.hvac_action)));
+      let speed = !isNaN(cv) && cv > 1 ? cv / (c.compressor_max || 100) : pw !== null ? pw / (c.power_max || 3000) : 0.6;
+      let ph = null;
+      const pt = this._st(c.phase_entity);
+      if (pt) {
+        const n = _norm(pt.state);
+        if (c.phase_map && (c.phase_map[pt.state] || c.phase_map[n])) ph = c.phase_map[pt.state] || c.phase_map[n];
+        else if (/defrost|odszr|abtau|degivr/.test(n)) ph = "defrost";
+        else if (/alarm|error|fault|błąd|blad|stör/.test(n)) ph = "error";
+        else if (/wod|dhw|water|cwu|warmwas|tank/.test(n)) ph = "dhw";
+        else if (/cool|chłodz|chlodz|kühl/.test(n)) ph = "cool";
+        else if (/heat|grzej|ogrzew|heiz|^co$/.test(n)) ph = "ch";
+        else if (/czuwa|idle|standby|bereit|off$/.test(n)) ph = "idle";
+      }
+      let stage;
+      if (unav) stage = "unavailable";
+      else if (_norm(main.state) === "off" && !running) stage = "off";
+      else if (ph === "error" || ph === "defrost") stage = ph;
+      else if (this._on(c.defrost_entity)) stage = "defrost";
+      else if (ph && ph !== "idle") stage = ph;
+      else if (running) stage = this._on(c.dhw_entity) ? "dhw" : (_norm(main?.attributes?.hvac_action) === "cooling" || _norm(main?.state) === "cool") ? "cool" : "ch";
+      else stage = "idle";
+      return { dev, stage, speed: Math.round(Math.min(1, speed) * 5) / 5, comp: isNaN(cv) ? null : cv, compUnit: comp?.attributes?.unit_of_measurement, pw };
+    }
     if (dev === "boiler") {
       const num = (id) => { const v = parseFloat(this._st(id)?.state); return isNaN(v) ? null : v; };
       const modv = num(c.modulation_entity);
@@ -1099,6 +1322,16 @@ class AnimatedLaundryCard extends HTMLElement {
       Object.assign(extra, { mod: info.mod, pump: info.pump, flow: { ch: stage === "ch" || (info.pump && !["dhw", "off", "unavailable"].includes(stage)), dhw: stage === "dhw" },
         tank: this._fmtT(c.dhw_temp_entity) });
     }
+    if (dev === "heat_pump") {
+      const sup = this._fmtT(c.supply_temp_entity);
+      if (!["off", "unavailable"].includes(stage)) label = sup !== null ? `${sup}°` : this._t("d_" + stage) === "d_" + stage ? "" : this._t("d_" + stage);
+      Object.assign(extra, { speed: info.speed, flow: { ch: stage === "ch", dhw: stage === "dhw" }, tank: this._fmtT(c.dhw_temp_entity), out: this._fmtT(c.outdoor_temp_entity) });
+    }
+    if (dev === "ac") {
+      label = info.target != null ? `${Math.round(info.target * 2) / 2}°` : "";
+      Object.assign(extra, { fan: info.fan, swing: info.swing, cur: info.cur != null ? Math.round(info.cur * 10) / 10 : null, target: info.target });
+    }
+    if (dev === "vacuum") Object.assign(extra, { battery: info.battery != null ? Math.round(info.battery / 5) * 5 : null, mop: info.mop });
     if (dev === "fridge") Object.assign(extra, { doorFridge: info.doorFridge, doorFreezer: info.doorFreezer, tFridge: this._fmtT(c.fridge_temp_entity), tFreezer: this._fmtT(c.freezer_temp_entity) });
     if (dev === "oven") {
       const cv = (st) => (st === "oven_cool" ? "cool" : st === "unavailable" ? "off" : st);
@@ -1115,11 +1348,11 @@ class AnimatedLaundryCard extends HTMLElement {
       e.img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
     }
     e.name.textContent = c.name || this._t(dev);
-    const stKey = { dishwasher: { dry: "dish_dry", done: "dish_done", wash: "dish_wash", prewash: "dish_prewash" }, oven: {}, boiler: { idle: "b_idle", off: "b_off" } }[dev]?.[stage] || stage;
+    const stKey = { dishwasher: { dry: "dish_dry", done: "dish_done", wash: "dish_wash", prewash: "dish_prewash" }, oven: {}, boiler: { idle: "b_idle", off: "b_off" }, heat_pump: { idle: "b_idle", off: "b_off" }, vacuum: { idle: "v_idle" }, ac: { off: "b_off" } }[dev]?.[stage] || stage;
     e.st.textContent = this._t(stKey);
     e.st.style.color = accent;
     e.fill.style.background = accent;
-    const active = ACTIVE.includes(stage) || ["preheat", "cook", "oven_cool", "clean"].includes(stage) || (dev === "boiler" && !["off", "unavailable"].includes(stage));
+    const active = ACTIVE.includes(stage) || ["preheat", "cook", "oven_cool", "clean"].includes(stage) || (["boiler", "heat_pump", "ac", "vacuum"].includes(dev) && !["off", "unavailable"].includes(stage));
     const off = stage === "off" || stage === "unavailable";
 
     // program / tryb
@@ -1161,6 +1394,30 @@ class AnimatedLaundryCard extends HTMLElement {
       if (sup !== null) det.push(`🌡 ${this._t("supply")} ${sup}°C`);
       if (ww !== null) det.push(`🚿 ${this._t("hot_water")} ${ww}°C`);
       if (info.pump && !["ch", "dhw"].includes(stage)) det.push(`🔄 ${this._t("pump_on")}`);
+    } else if (dev === "heat_pump") {
+      const sup = this._fmtT(c.supply_temp_entity), ww = this._fmtT(c.dhw_temp_entity), out = this._fmtT(c.outdoor_temp_entity);
+      if (["ch", "dhw", "cool"].includes(stage)) {
+        if (info.comp !== null && info.comp > 1) det.push(`⚙ ${this._t("compressor")} ${Math.round(info.comp)}${info.compUnit ? " " + info.compUnit : ""}`);
+        if (info.pw !== null) det.push(`⚡ ${info.pw >= 1000 ? (info.pw / 1000).toFixed(1) + " kW" : Math.round(info.pw) + " W"}`);
+      }
+      if (out !== null) det.push(`🌤 ${this._t("outdoor")} ${out}°C`);
+      if (sup !== null) det.push(`🌡 ${this._t("supply")} ${sup}°C`);
+      if (ww !== null) det.push(`🚿 ${this._t("hot_water")} ${ww}°C`);
+      const cop = this._st(c.cop_entity);
+      if (cop && !isNaN(parseFloat(cop.state))) det.push(`COP ${parseFloat(cop.state).toFixed(1)}`);
+    } else if (dev === "ac") {
+      if (info.cur != null) det.push(`🌡 ${Math.round(info.cur * 10) / 10}°C${info.target != null && stage !== "off" ? ` → ${info.target}°C` : ""}`);
+      if (stage !== "off" && info.fm) det.push(`💨 ${this._t("fan_l")} ${info.fm}`);
+      if (stage !== "off" && info.swing) det.push(`↕ ${this._t("swing_on")}`);
+      const hum = this._st(c.humidity_entity);
+      if (hum && !isNaN(parseFloat(hum.state))) det.push(`💧 ${Math.round(parseFloat(hum.state))}%`);
+    } else if (dev === "vacuum") {
+      if (info.battery != null) det.push(`🔋 ${this._t("battery")} ${Math.round(info.battery)}%`);
+      if (info.mop && stage === "cleaning") det.push(`🧽 ${this._t("mop")}`);
+      const rm = this._st(c.room_entity);
+      if (rm && stage === "cleaning" && !_NONE.includes(_norm(rm.state))) det.unshift(`📍 ${rm.state}`);
+      const ar = this._st(c.area_entity);
+      if (ar && parseFloat(ar.state) > 0) det.push(`🧹 ${this._t("cleaned")} ${Math.round(parseFloat(ar.state))} m²`);
     } else if (dev === "fridge") {
       const tf = this._fmtT(c.fridge_temp_entity), tz = this._fmtT(c.freezer_temp_entity);
       if (tf !== null) det.push(`${this._t("fridge")} ${tf}°C`);
@@ -1208,7 +1465,7 @@ class AnimatedLaundryCard extends HTMLElement {
       } else {
         if (this._tick) { clearInterval(this._tick); this._tick = null; }
         hint = stage === "done" ? (dev === "dishwasher" ? "take_out_dish" : dev === "oven" ? "food_ready" : "take_out")
-          : stage === "idle" && dev !== "oven" && dev !== "boiler" ? "idle_hint" : off && dev !== "fridge" ? "off_hint" : null;
+          : stage === "idle" && dev === "vacuum" ? "v_hint" : stage === "idle" && !["oven", "boiler", "heat_pump", "ac"].includes(dev) ? "idle_hint" : off && dev !== "fridge" ? "off_hint" : null;
         if (hint) { e.end.textContent = this._t(hint); e.end.classList.remove("hide"); } else e.end.classList.add("hide");
       }
     }
@@ -1219,6 +1476,7 @@ class AnimatedLaundryCard extends HTMLElement {
       const tot = alcMinutes(this._st(c.total_entity));
       if (tot) pct = 100 * (1 - mins / tot);
     }
+    if (dev === "vacuum" && stage !== "cleaning") pct = null;
     if (active && pct !== null && !isNaN(pct)) { e.fill.style.width = Math.max(0, Math.min(100, pct)) + "%"; e.bar.classList.remove("hide"); }
     else e.bar.classList.add("hide");
   }
@@ -1234,7 +1492,7 @@ if (!customElements.get("animated-appliance-card")) {
   window.customCards.push({
     type: "animated-appliance-card",
     name: "Animated Appliance Card (AGD)",
-    description: "Animowane AGD: pralka, suszarka, zmywarka, lodówka, piekarnik, piec gazowy – style marek, etapy na żywo",
+    description: "Animowane AGD: pralka, suszarka, zmywarka, lodówka, piekarnik, piec gazowy, pompa ciepła, klimatyzacja, robot sprzątający – style marek, etapy na żywo",
     preview: true,
     documentationURL: "https://github.com/Webdroonix/ha-animated-appliance-card",
   });

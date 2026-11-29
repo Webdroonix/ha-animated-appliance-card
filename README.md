@@ -2,21 +2,22 @@
 
 # 🏠 Animated Appliance Card – animowana karta AGD
 
-Pralki, suszarki, zmywarki, lodówki, piekarniki i piece gazowe – na żywo pokazuje, co dzieje się w środku.
+Pralki, suszarki, zmywarki, lodówki, piekarniki, piece gazowe, pompy ciepła, klimatyzatory i roboty sprzątające – na żywo pokazuje, co dzieje się w środku.
 
 > Dawniej *Animated Laundry Card* – stara nazwa `custom:animated-laundry-card` nadal działa.
 
 Animowana karta AGD do Home Assistant. Pokazuje **na żywo, co dzieje się w środku** –
 działa z każdym urządzeniem, które ma w HA encję ze stanem.
 
-*An animated appliance card for Home Assistant (washers, dryers, dishwashers, fridges, ovens and gas boilers) that shows what is happening inside.* (English below)
+*An animated appliance card for Home Assistant (washers, dryers, dishwashers, fridges, ovens, gas boilers, heat pumps, air conditioners and robot vacuums) that shows what is happening inside.* (English below)
 
 
 ## 📝 Co nowego
 
 | Wersja | Zmiany |
 |---|---|
-| **3.2.0** | 🔥 **Piec gazowy / kocioł** (`device: boiler`): płomień rośnie z modulacją palnika, rozgrzany wymiennik, para z komina, kręcąca się pompa obiegowa, przepływ w rurach (CO, CWU, gaz, zimna woda), grzejący kaloryfer, kran z ciepłą wodą, wariant z zasobnikiem (`model: system`), stany czuwa / grzeje dom / grzeje wodę / mróz / błąd, style `viessmann`, `vaillant`, `buderus`, `junkers` |
+| **3.3.0** | 🌀 **Pompa ciepła** (`heat_pump`): kręcący się wentylator (prędkość z mocy/sprężarki), odszranianie ze szronem i parą, grzanie / CWU / chłodzenie, zasobnik, kaloryfer · ❄ **Klimatyzacja** (`ac`): falująca klapka (swing), nawiew zależny od biegu wentylatora, chłodzenie / grzanie / osuszanie / wentylacja, termometr pokojowy · 🤖 **Robot sprzątający** (`vacuum`): jeździ zygzakiem po pokoju, kręcą się szczotki, ślad mopa, powrót do bazy, ładowanie, bateria, pokój i metraż · nowe style: `daikin`, `mitsubishi`, `panasonic`, `nibe`, `gree`, `roborock`, `dreame` |
+| 3.2.0 | 🔥 **Piec gazowy / kocioł** (`device: boiler`): płomień rośnie z modulacją palnika, rozgrzany wymiennik, para z komina, kręcąca się pompa obiegowa, przepływ w rurach (CO, CWU, gaz, zimna woda), grzejący kaloryfer, kran z ciepłą wodą, wariant z zasobnikiem (`model: system`), stany czuwa / grzeje dom / grzeje wodę / mróz / błąd, style `viessmann`, `vaillant`, `buderus`, `junkers` |
 | 3.1.3 | Tło karty z koloru motywu – czytelne nawet na animowanym tle |
 | 3.1.2 | Mleczne, matowe szkło |
 | 3.1.1 | Mniej przezroczyste tło karty |
@@ -159,6 +160,51 @@ dhw_temp_entity: sensor.vitodens_dhw_storage_temperature
 frost_entity: binary_sensor.vitodens_frost_protection
 ```
 
+## 🌀 Pompa ciepła, ❄ klimatyzacja, 🤖 robot sprzątający
+
+![Nowe urządzenia](images/nowe-urzadzenia.png)
+![Robot – karta](images/robot-karta.png)
+
+| `device` | Co widać |
+|---|---|
+| `heat_pump` | jednostka zewnętrzna z wentylatorem (szybkość z `compressor_entity` Hz/% lub `power_entity` W), wydmuchiwane zimne/ciepłe powietrze, **odszranianie** (szron na lamelach, para, kapiąca woda), rury do domu, moduł z zasobnikiem CWU, kaloryfer (grzanie/chłodzenie), kran |
+| `ac` | split ścienny: klapka opada / faluje przy swing, strumień powietrza (niebieski – chłodzenie, pomarańczowy – grzanie, krople – osuszanie), szybkość wg `fan_mode`, temperatura zadana na wyświetlaczu, termometr pokojowy; wszystko z jednej encji `climate` |
+| `vacuum` | widok z góry: robot jeździ zygzakiem, kręcą się szczotki boczne, ślad mopa (`mop_entity`), powrót do bazy, ładowanie ⚡, bateria; `model: station` – stacja z opróżnianiem |
+
+```yaml
+type: custom:animated-appliance-card
+device: heat_pump
+style: panasonic                         # daikin / nibe / panasonic / viessmann / white ...
+entity: climate.pompa_ciepla
+compressor_entity: sensor.pompa_compressor_frequency   # Hz (compressor_max: 100) – albo:
+power_entity: sensor.pompa_moc                         # W (power_max: 3000)
+phase_entity: sensor.pompa_tryb          # opcjonalnie: heating / dhw / cooling / defrost ...
+defrost_entity: binary_sensor.pompa_defrost
+dhw_entity: binary_sensor.pompa_3way_valve_dhw
+outdoor_temp_entity: sensor.pompa_temp_zewnetrzna
+supply_temp_entity: sensor.pompa_zasilanie
+dhw_temp_entity: sensor.pompa_cwu
+cop_entity: sensor.pompa_cop
+---
+type: custom:animated-appliance-card
+device: ac
+style: daikin                            # mitsubishi / gree / lg / samsung ...
+entity: climate.klimatyzacja_salon
+humidity_entity: sensor.salon_wilgotnosc # opcjonalnie
+---
+type: custom:animated-appliance-card
+device: vacuum
+model: station
+style: roborock                          # dreame (czarny) / white ...
+entity: vacuum.robot
+battery_entity: sensor.robot_bateria     # albo atrybut battery_level
+charging_entity: binary_sensor.robot_ladowanie
+mop_entity: binary_sensor.robot_mop
+area_entity: sensor.robot_obszar
+room_entity: sensor.robot_pokoj
+progress_entity: sensor.robot_postep
+```
+
 ## Instalacja
 
 **HACS:** HACS → ⋮ → *Własne repozytoria* → wklej `https://github.com/Webdroonix/ha-animated-appliance-card`, kategoria **Dashboard** → zainstaluj → odśwież przeglądarkę.
@@ -281,7 +327,7 @@ anti-crease, pause, door open, done and error. The animation only changes when t
 never restarts on every remaining-time update. Stage names from LG, SmartThings, Home Connect, Miele,
 Electrolux, Haier/hOn, ConnectLife and others are recognised automatically; numeric stages can be mapped with `phase_map`.
 
-**New in 3.2.0:** gas boiler (`device: boiler`) – flame size follows burner modulation, circulation pump, flowing pipes (heating, hot water, gas, cold water), warming radiator, hot-water tap, optional storage tank (`model: system`), brand styles `viessmann`, `vaillant`, `buderus`, `junkers`. Dishwashers, fridges and ovens were added in 3.0.0. After updating, hard-refresh the browser (Ctrl+F5).
+**New in 3.3.0:** heat pump (`heat_pump` – spinning fan, defrost, DHW tank), air conditioner (`ac` – swinging flap, airflow by fan speed, room thermometer) and robot vacuum (`vacuum` – zig-zag driving, brushes, mop trail, docking/charging). **3.2.0:** gas boiler (`device: boiler`) – flame size follows burner modulation, circulation pump, flowing pipes (heating, hot water, gas, cold water), warming radiator, hot-water tap, optional storage tank (`model: system`), brand styles `viessmann`, `vaillant`, `buderus`, `junkers`. Dishwashers, fridges and ovens were added in 3.0.0. After updating, hard-refresh the browser (Ctrl+F5).
 
 Install via HACS (custom repository, category *Dashboard*) or copy `animated-appliance-card.js` to `/config/www`
 and add it as a JavaScript module resource. See the YAML examples above (all options are the same).
