@@ -16,6 +16,7 @@ działa z każdym urządzeniem, które ma w HA encję ze stanem.
 
 | Wersja | Zmiany |
 |---|---|
+| **3.6.0** | 🧹 Przytrzymaj nazwę pokoju na mapie 3D → robot jedzie posprzątać ten pokój |
 | **3.5.1** | Mapa 3D mieści się w karcie (także na telefonie), podpisy pokoi tylko w dużym widoku |
 | **3.5.0** | 🏠 **Cały dom na mapie 3D**: pokoje z mapy robota same łączą się z obszarami HA po nazwie – pokój świeci, gdy pali się w nim światło, mruga przy ruchu, nad pokojem nazwa, temperatura, 🚪 otwarte drzwi; kliknięcie nazwy włącza/wyłącza światła w pokoju; `map_layout: full` – duża mapa na cały widok |
 | 3.4.0 | 🗺 **Mapa 3D robota sprzątającego** (`map_entity`): prawdziwa mapa z robota (Roborock, Dreame, Xiaomi, Valetudo…) z wyciągniętymi w górę ścianami, kolorami pokoi, robotem 3D z kręcącym się lidarem i falą przy sprzątaniu, mapa powoli się obraca; odświeża się razem z mapą w HA |
@@ -236,6 +237,8 @@ Karta sama pobiera z robota (Roborock: `roborock.get_maps`) nazwy pokoi i ich ko
 - 🌡 temperatura nad pokojem.
 
 Po nowej mapie albo zmianie nazw pokoi w aplikacji robota wszystko dopasowuje się samo.
+
+🧹 **Przytrzymaj nazwę pokoju** – robot pojedzie posprzątać właśnie ten pokój (Roborock; dla innych robotów `clean_service` + `clean_data`, wyłączenie: `room_clean: false`).
 
 ```yaml
 map_layout: full        # duża mapa na całą szerokość, opis pod spodem

@@ -6,7 +6,7 @@
  * styl (kolory i układ typowe dla marek – bez logo) i etap (pranie, para, płukanie, wirowanie, suszenie...).
  * Obrazek zmienia się tylko przy zmianie etapu, więc animacja nie zaczyna się od nowa przy każdej aktualizacji.
  */
-const ALC_VERSION = "3.5.1";
+const ALC_VERSION = "3.6.0";
 
 /* ============================== TEKSTY ============================== */
 const ALC_T = {
@@ -31,6 +31,7 @@ const ALC_T = {
     m_conventional: "Góra-dół", m_fan: "Termoobieg", m_grill: "Grill", m_steam: "Para", m_clean: "Czyszczenie", m_warm: "Podgrzewanie",
     m_defrost: "Rozmrażanie", m_bottom: "Grzałka dolna", m_top: "Grzałka górna",
     boiler: "Piec gazowy", ch: "Grzeje dom", dhw: "Grzeje wodę", frost: "Ochrona przed mrozem", b_idle: "Czuwa", b_off: "Wyłączony",
+    clean_room_q: "Posprzątać: {room}?",
     heat_pump: "Pompa ciepła", ac: "Klimatyzacja", vacuum: "Robot sprzątający", defrost: "Odszranianie", d_defrost: "ODSZR.",
     ac_cool: "Chłodzi", ac_heat: "Grzeje", ac_dry: "Osusza", ac_fan: "Wentyluje", ac_idle: "Trzyma temperaturę",
     cleaning: "Sprząta", returning: "Wraca do bazy", docked: "W bazie", charging: "Ładuje się", v_idle: "Czeka",
@@ -58,6 +59,7 @@ const ALC_T = {
     m_conventional: "Top & bottom", m_fan: "Fan oven", m_grill: "Grill", m_steam: "Steam", m_clean: "Self-clean", m_warm: "Keep warm",
     m_defrost: "Defrost", m_bottom: "Bottom heat", m_top: "Top heat",
     boiler: "Boiler", ch: "Heating", dhw: "Hot water", frost: "Frost protection", b_idle: "Standby", b_off: "Off",
+    clean_room_q: "Clean {room}?",
     heat_pump: "Heat pump", ac: "Air conditioner", vacuum: "Robot vacuum", defrost: "Defrosting", d_defrost: "DEFROST",
     ac_cool: "Cooling", ac_heat: "Heating", ac_dry: "Drying", ac_fan: "Fan", ac_idle: "Holding temperature",
     cleaning: "Cleaning", returning: "Returning to dock", docked: "Docked", charging: "Charging", v_idle: "Idle",
@@ -77,6 +79,7 @@ const ALC_T = {
     end_at: "Ende ca.", rpm: "U/min", cold: "kalt", take_out: "Wäsche herausnehmen 👕", idle_hint: "Programm wählen und Start drücken",
     off_hint: "Gerät ist ausgeschaltet", program: "Programm", steam_on: "mit Dampf", cycle: "Zyklus",
     boiler: "Heizkessel", ch: "Heizt", dhw: "Warmwasser", frost: "Frostschutz", b_idle: "Bereitschaft", b_off: "Aus",
+    clean_room_q: "{room} reinigen?",
     heat_pump: "Wärmepumpe", ac: "Klimaanlage", vacuum: "Saugroboter", defrost: "Abtauen", d_defrost: "ABTAUEN",
     ac_cool: "Kühlt", ac_heat: "Heizt", ac_dry: "Entfeuchtet", ac_fan: "Lüftet", ac_idle: "Hält Temperatur",
     cleaning: "Reinigt", returning: "Fährt zur Station", docked: "In der Station", charging: "Lädt", v_idle: "Bereit",
@@ -1631,8 +1634,16 @@ class AnimatedLaundryCard extends HTMLElement {
     }
     h += `</div></div>`;
     box.innerHTML = h;
+    box.querySelectorAll(".lbl").forEach((el) => {
+      let t = null;
+      const start = (ev) => { ev.stopPropagation(); el._long = false; t = setTimeout(() => { el._long = true; this._cleanRoom(this._mapData.rooms[+el.dataset.room]); }, 600); };
+      const stop = () => { clearTimeout(t); };
+      el.addEventListener("pointerdown", start); el.addEventListener("pointerup", stop); el.addEventListener("pointerleave", stop);
+      el.addEventListener("contextmenu", (ev) => ev.preventDefault());
+    });
     box.querySelectorAll(".lbl").forEach((el) => el.addEventListener("click", (ev) => {
       ev.stopPropagation();
+      if (el._long) { el._long = false; return; }
       const r = this._mapData.rooms[+el.dataset.room], L = r && r.lights;
       if (!L || !L.length) { if (r && r.area) this._moreInfo(r.temp || L?.[0]); return; }
       const anyOn = L.some((id) => this._st(id)?.state === "on");
@@ -1647,6 +1658,19 @@ class AnimatedLaundryCard extends HTMLElement {
     const dg = Math.hypot(m.w, m.h), bw = box.clientWidth || 200, bh = box.clientHeight || 200;
     const s = Math.min(bw / (dg * 0.98), bh / (dg * 0.74));
     fit.style.transform = `scale(${f2(s)})`;
+  }
+  /** Przytrzymanie nazwy pokoju → robot sprząta ten pokój (Roborock: app_segment_clean). */
+  _cleanRoom(r) {
+    const c = this._config;
+    if (!r || r.segment == null || c.room_clean === false) return;
+    const msg = (this._t("clean_room_q") || "Clean {room}?").replace("{room}", r.name);
+    if (!window.confirm(msg)) return;
+    if (c.clean_service) {
+      const [d, sv] = c.clean_service.split(".");
+      this._hass.callService(d, sv, { ...(c.clean_data || {}), segment: r.segment, room: r.name });
+    } else {
+      this._hass.callService("vacuum", "send_command", { entity_id: c.entity, command: "app_segment_clean", params: [{ segments: [r.segment], repeat: c.clean_repeat || 1 }] });
+    }
   }
   _moreInfo(id) {
     if (!id) return;

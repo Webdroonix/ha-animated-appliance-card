@@ -1,5 +1,8 @@
 # Changelog
 
+## 3.6.0
+- Mapa 3D: przytrzymaj nazwę pokoju → robot sprząta ten pokój (Roborock `app_segment_clean`, z potwierdzeniem); opcje `room_clean`, `clean_repeat`, `clean_service`/`clean_data` dla innych robotów.
+
 ## 3.5.1
 - Mapa 3D mieści się w karcie (także na telefonie) i nie wychodzi poza jej krawędzie; podpisy pokoi domyślnie tylko w dużym widoku (`map_layout: full`).
 
