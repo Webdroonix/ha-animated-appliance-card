@@ -1,3 +1,5 @@
+<img src="images/icon.png" width="96" align="right" alt="ikona">
+
 # 🏠 Animated Appliance Card – animowana karta AGD
 
 Pralki, suszarki, zmywarki, lodówki i piekarniki – na żywo pokazuje, co dzieje się w środku.
