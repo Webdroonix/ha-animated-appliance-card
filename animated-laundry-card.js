@@ -1,6 +1,6 @@
 /*
  * Animated Laundry Card – animowana karta pralki i suszarki dla Home Assistant
- * https://github.com/  (MIT)
+ * https://github.com/Webdroonix/ha-animated-laundry-card  (MIT)
  *
  * Animacja zmienia się tylko przy zmianie etapu (pranie / płukanie / wirowanie / suszenie...),
  * więc nie zaczyna się od nowa przy każdej zmianie czasu czy postępu.
@@ -322,7 +322,7 @@ if (!customElements.get("animated-laundry-card")) {
     name: "Animated Laundry Card",
     description: "Animowana pralka / suszarka – pranie, płukanie, wirowanie, suszenie (works with any washer & dryer)",
     preview: true,
-    documentationURL: "https://github.com/",
+    documentationURL: "https://github.com/Webdroonix/ha-animated-laundry-card",
   });
   console.info(`%c ANIMATED-LAUNDRY-CARD %c v${ALC_VERSION} `, "background:#4fc3f7;color:#000;font-weight:700", "background:#333;color:#fff");
 }

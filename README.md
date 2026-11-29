@@ -22,7 +22,7 @@ działa z każdą pralką i suszarką, która ma w HA encję ze stanem.
 
 ## Instalacja
 
-**HACS:** HACS → ⋮ → *Własne repozytoria* → wklej adres tego repo, kategoria **Dashboard** → zainstaluj → odśwież przeglądarkę.
+**HACS:** HACS → ⋮ → *Własne repozytoria* → wklej `https://github.com/Webdroonix/ha-animated-laundry-card`, kategoria **Dashboard** → zainstaluj → odśwież przeglądarkę.
 
 **Ręcznie:** skopiuj `animated-laundry-card.js` do `/config/www/` i dodaj zasób
 `/local/animated-laundry-card.js` (typ: *Moduł JavaScript*) w Ustawienia → Panele → Zasoby.
