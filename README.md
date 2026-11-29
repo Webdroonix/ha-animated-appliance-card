@@ -12,6 +12,26 @@ działa z każdą pralką i suszarką, która ma w HA encję ze stanem.
 |---|---|
 | ![Pobór wody, pauza, koniec, antygniecenie](images/inne-stany.png) | ![Telefon](images/telefon.png) |
 
+![Karta](images/karta-v2.png)
+
+### Typy urządzeń (`model`)
+![Typy](images/typy.png)
+
+| `model` | Co to |
+|---|---|
+| `front` | pralka / suszarka ładowana od przodu (europejska) – domyślnie |
+| `top_eu` | pralka ładowana od góry, wąska (europejska, bęben poziomy) |
+| `top_us` | pralka amerykańska ładowana od góry – z mieszadłem albo talerzem (`impeller: true`) |
+| `us` | suszarka amerykańska (szeroka, panel z tyłu) |
+
+### Style marek (`style`)
+![Style](images/style-marek.png)
+
+`white` · `black` · `silver` · `graphite` · `electrolux` · `aeg` · `bosch` · `siemens` · `samsung` · `samsung_black` · `lg` · `lg_black` · `miele` · `whirlpool` · `beko` · `hisense` · `gorenje` · `haier` · `candy` · `indesit` · `amica` · `maytag` · `whirlpool_us` · `ge`
+
+Style odwzorowują typowe kolory i układ panelu/drzwi danej marki (kolor korpusu, pierścień drzwi, pokrętło, wyświetlacz) – **bez logo**. Nazwy marek służą tylko do opisu stylu; znaki towarowe należą do ich właścicieli. Własne kolory: `colors: {body: "#fff", ring: "#222", ...}`.
+
+### Etapy
 | Etap | Co widać |
 |---|---|
 | 🚰 Pobór wody | woda leje się z góry, poziom rośnie |
@@ -21,6 +41,11 @@ działa z każdą pralką i suszarką, która ma w HA encję ze stanem.
 | 🔥 Suszenie | długi obrót + krótki obrót wsteczny, żar, para, ciepło nad suszarką |
 | ❄ Antygniecenie | co kilka sekund mały obrót |
 | ⏸ Pauza · 🚪 drzwi otwarte · ✓ koniec · ⚠ błąd | osobne rysunki |
+| ♨ Para | bęben wolno się obraca, w środku kłęby pary (pralki i suszarki z funkcją parową) |
+| 🔥 Grzanie | grzałka świeci, nad wodą drga ciepłe powietrze |
+| 🕒 Namaczanie · pranie wstępne | wolne obroty z długimi przerwami / zwykłe pranie |
+| 🚿 Odpompowanie | woda opada, pompa pracuje |
+| ❄ Chłodzenie (suszarka) | obroty bez grzania, chłodny kolor |
 
 ✔ Animacja **nie restartuje się** przy zmianie czasu/postępu – zmienia się tylko przy zmianie etapu.
 ✔ Sama rozpoznaje stany LG ThinQ, SmartThings (Samsung), Home Connect (Bosch/Siemens), Miele, Electrolux, Haier/hOn, ConnectLife (Hisense/Gorenje) i inne – a jeśli Twoja pralka podaje etapy jako liczby, wystarczy `phase_map`.
@@ -48,6 +73,11 @@ Pełna:
 ```yaml
 type: custom:animated-laundry-card
 device: washer                 # washer | dryer
+model: front                   # front | top_eu | top_us | us (suszarka)
+style: electrolux              # styl marki albo white/black/silver/graphite
+colors: { ring: "#222" }       # opcjonalnie własne kolory
+impeller: false                # top_us: talerz zamiast mieszadła
+steam_entity: switch.pralka_para        # funkcja parowa włączona → para w animacji i znaczek „z parą”
 name: Pralka
 entity: sensor.pralka_stan     # stan urządzenia (running / paused / off ...)
 phase_entity: sensor.pralka_etap        # etap programu (opcjonalnie)
@@ -59,7 +89,8 @@ phase_map:                     # gdy etapy są liczbami albo nietypowymi nazwami
 door_entity: binary_sensor.pralka_drzwi
 spin_entity: select.pralka_obroty       # 600–1400 → szybkość animacji wirowania
 temperature_entity: select.pralka_temperatura
-program_entity: select.pralka_program
+program_entity: select.pralka_program   # aktualny program / cykl (np. Bawełna)
+program_map: {"42": "Bawełna", "14": "Wirowanie"}   # gdy program jest numerem
 remaining_entity: sensor.pralka_pozostaly_czas   # minuty, "1:23" albo timestamp
 progress_entity: sensor.pralka_postep            # %
 total_entity: sensor.pralka_czas_calkowity       # gdy nie ma progress_entity
@@ -71,7 +102,7 @@ language: pl                   # pl | en | de (domyślnie język HA)
 color: "#4fc3f7"               # stały kolor zamiast koloru etapu
 ```
 
-Wartości etapów dla `phase_map`: `fill`, `wash`, `rinse`, `spin`, `dry`, `anticrease`, `done`, `pause`, `error`.
+Wartości etapów dla `phase_map`: `fill`, `prewash`, `soak`, `wash`, `heat`, `steam`, `rinse`, `drain`, `spin`, `dry`, `cool`, `anticrease`, `done`, `pause`, `error`.
 
 ### Przykłady
 
@@ -137,7 +168,7 @@ Pralka bez integracji? Wystarczy gniazdko z pomiarem mocy i sensor szablonowy (`
 
 ![English](images/english.png)
 
-Animated washer/dryer card. Shows filling, washing (drum turns ~9 s one way, pauses, reverses), rinsing,
+Animated washer/dryer card with front-load, EU top-load and US top-load (agitator/impeller) washers, EU and US dryers, and brand-style colour presets (no logos). Shows filling, steam, heating, soaking, draining, washing (drum turns ~9 s one way, pauses, reverses), rinsing,
 spin start-up (tumble → distribute → accelerate → full speed, speed follows the selected rpm), drying,
 anti-crease, pause, door open, done and error. The animation only changes when the stage changes, so it
 never restarts on every remaining-time update. Stage names from LG, SmartThings, Home Connect, Miele,
