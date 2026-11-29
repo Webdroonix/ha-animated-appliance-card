@@ -1,4 +1,4 @@
-# 🧺 Animated Laundry Card
+# 🧺 Animated Laundry Card – pralki, suszarki, zmywarki, lodówki, piekarniki
 
 Animowana karta pralki i suszarki do Home Assistant. Pokazuje **na żywo, co dzieje się w bębnie** –
 działa z każdą pralką i suszarką, która ma w HA encję ze stanem.
@@ -51,6 +51,64 @@ Style odwzorowują typowe kolory i układ panelu/drzwi danej marki (kolor korpus
 ✔ Sama rozpoznaje stany LG ThinQ, SmartThings (Samsung), Home Connect (Bosch/Siemens), Miele, Electrolux, Haier/hOn, ConnectLife (Hisense/Gorenje) i inne – a jeśli Twoja pralka podaje etapy jako liczby, wystarczy `phase_map`.
 ✔ Pasek etapów (✓ Pranie › ● Płukanie › ○ Wirowanie), czas do końca, godzina końca, pasek postępu, temperatura, obroty.
 ✔ Wygląd „liquid glass” (można wyłączyć), język PL / EN / DE (automatycznie z HA).
+
+## 🍽 Zmywarki, lodówki, piekarniki (`device`)
+
+![Karty AGD](images/agd-karty.png)
+
+![Zmywarki i lodówki](images/zmywarki-lodowki.png)
+![Piekarniki](images/piekarniki.png)
+
+| `device` | `model` | Co widać |
+|---|---|---|
+| `dishwasher` | `freestanding` · `builtin` | ramiona natryskowe się kręcą, strumienie wody, piana, grzałka, płukanie, suszenie (para + krople na szybie), błyszczące naczynia; w zabudowie „kropka” na podłodze |
+| `fridge` | `bottom_freezer` · `top_freezer` · `side_by_side` · `french` · `single` | temperatury na wyświetlaczu, szron, otwarte drzwi (światło, jedzenie, wypływające zimne powietrze) z licznikiem „otwarte od”, ekspres ❄, eko 🌿, alarm |
+| `oven` | – (także dwie komory) | grzałki góra/dół, termoobieg z wiatrakiem, grill, para, piroliza, nagrzewanie (pasek temp. do zadanej), rumieniące się ciasto, światło w środku |
+
+```yaml
+type: custom:animated-laundry-card
+device: dishwasher
+model: builtin
+entity: sensor.zmywarka_stan
+phase_entity: sensor.zmywarka_etap
+remaining_entity: sensor.zmywarka_pozostaly_czas
+program_entity: select.zmywarka_program
+```
+
+```yaml
+type: custom:animated-laundry-card
+device: fridge
+model: bottom_freezer
+entity: sensor.lodowka_temperatura
+fridge_temp_entity: sensor.lodowka_temperatura
+freezer_temp_entity: sensor.zamrazarka_temperatura
+door_entity: binary_sensor.lodowka_drzwi          # może być lista
+freezer_door_entity: binary_sensor.zamrazarka_drzwi
+boost_entity: switch.lodowka_ekspres              # może być lista
+eco_entity: switch.lodowka_eko
+alarm_entity: binary_sensor.lodowka_alarm
+```
+
+```yaml
+type: custom:animated-laundry-card
+device: oven
+style: black
+entity: sensor.piekarnik_machine_state            # ready / running / paused
+phase_entity: sensor.piekarnik_job_state          # preheat / cooking / cooling / finished
+mode_entity: sensor.piekarnik_oven_mode           # Bake / ConvectionBake / Broil / Steam ...
+temperature_entity: sensor.piekarnik_temperatura
+setpoint_entity: sensor.piekarnik_setpoint
+remaining_entity: sensor.piekarnik_czas_zakonczenia
+lamp_entity: select.piekarnik_lampa
+door_entity: binary_sensor.piekarnik_drzwi
+# druga komora (np. Samsung Dual Cook):
+second_entity: sensor.piekarnik_second_cavity_machine_state
+second_phase_entity: sensor.piekarnik_second_cavity_job_state
+second_mode_entity: sensor.piekarnik_second_cavity_oven_mode
+second_temperature_entity: sensor.piekarnik_temperatura_2
+second_setpoint_entity: sensor.piekarnik_setpoint_2
+divider_entity: binary_sensor.piekarnik_przegroda  # włożona przegroda = dwie komory
+```
 
 ## Instalacja
 

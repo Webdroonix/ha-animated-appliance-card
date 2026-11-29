@@ -6,7 +6,7 @@
  * styl (kolory i układ typowe dla marek – bez logo) i etap (pranie, para, płukanie, wirowanie, suszenie...).
  * Obrazek zmienia się tylko przy zmianie etapu, więc animacja nie zaczyna się od nowa przy każdej aktualizacji.
  */
-const ALC_VERSION = "2.0.0";
+const ALC_VERSION = "3.0.0";
 
 /* ============================== TEKSTY ============================== */
 const ALC_T = {
@@ -22,6 +22,14 @@ const ALC_T = {
     s_wash: "Pranie", s_rinse: "Płukanie", s_spin: "Wirowanie", s_dry: "Suszenie", s_cool: "Chłodzenie", s_anticrease: "Antygniecenie",
     end_at: "koniec ok.", rpm: "obr.", cold: "zimna", take_out: "Wyjmij pranie 👕", idle_hint: "Wybierz program i naciśnij Start",
     off_hint: "Urządzenie jest wyłączone", program: "Program", steam_on: "z parą", cycle: "Cykl",
+    dishwasher: "Zmywarka", fridge: "Lodówka", oven: "Piekarnik", freezer: "Zamrażarka",
+    preheat: "Nagrzewa się", cook: "Piecze", oven_cool: "Studzi się", clean: "Czyszczenie", cooling: "Chłodzi", boost: "Ekspres ❄",
+    eco: "Tryb eko 🌿", alarm: "Alarm!", fridge_door: "Drzwi otwarte!", dish_dry: "Suszy", dish_done: "Czyste ✨", dish_wash: "Myje", dish_prewash: "Mycie wstępne", s_dish_wash: "Mycie", d_dish_wash: "MYCIE", d_dish_prewash: "WSTĘPNE", take_out_dish: "Naczynia czyste – można wyjmować ✨",
+    food_ready: "Gotowe – smacznego! 🍽", open_for: "otwarte od", upper: "Góra", lower: "Dół",
+    d_preheat: "NAGRZEW.", d_cook: "PIECZENIE", d_oven_cool: "STUDZENIE", d_clean: "PIROLIZA", d_dish_done: "CZYSTE",
+    s_dish_dry: "Suszenie", s_preheat: "Nagrzewanie", s_cook: "Pieczenie",
+    m_conventional: "Góra-dół", m_fan: "Termoobieg", m_grill: "Grill", m_steam: "Para", m_clean: "Czyszczenie", m_warm: "Podgrzewanie",
+    m_defrost: "Rozmrażanie", m_bottom: "Grzałka dolna", m_top: "Grzałka górna",
   },
   en: {
     washer: "Washer", dryer: "Dryer",
@@ -35,6 +43,14 @@ const ALC_T = {
     s_wash: "Wash", s_rinse: "Rinse", s_spin: "Spin", s_dry: "Dry", s_cool: "Cool down", s_anticrease: "Anti-crease",
     end_at: "ends ~", rpm: "rpm", cold: "cold", take_out: "Take the laundry out 👕", idle_hint: "Pick a program and press Start",
     off_hint: "The appliance is off", program: "Program", steam_on: "with steam", cycle: "Cycle",
+    dishwasher: "Dishwasher", fridge: "Fridge", oven: "Oven", freezer: "Freezer",
+    preheat: "Preheating", cook: "Cooking", oven_cool: "Cooling down", clean: "Self-clean", cooling: "Cooling", boost: "Express ❄",
+    eco: "Eco mode 🌿", alarm: "Alarm!", fridge_door: "Door open!", dish_dry: "Drying", dish_done: "Clean ✨", dish_wash: "Washing", dish_prewash: "Pre-wash", s_dish_wash: "Wash", d_dish_wash: "WASH", d_dish_prewash: "PREWASH", take_out_dish: "Dishes are clean ✨",
+    food_ready: "Ready – enjoy! 🍽", open_for: "open for", upper: "Upper", lower: "Lower",
+    d_preheat: "PREHEAT", d_cook: "COOKING", d_oven_cool: "COOLING", d_clean: "PYRO", d_dish_done: "CLEAN",
+    s_dish_dry: "Dry", s_preheat: "Preheat", s_cook: "Cook",
+    m_conventional: "Top & bottom", m_fan: "Fan oven", m_grill: "Grill", m_steam: "Steam", m_clean: "Self-clean", m_warm: "Keep warm",
+    m_defrost: "Defrost", m_bottom: "Bottom heat", m_top: "Top heat",
   },
   de: {
     washer: "Waschmaschine", dryer: "Trockner",
@@ -55,6 +71,8 @@ const ALC_ACCENT = {
   off: "#78909c", idle: "#81c784", fill: "#4fc3f7", wash: "#4fc3f7", prewash: "#4fc3f7", soak: "#4dd0e1", heat: "#ff8a65",
   steam: "#e0e0e0", rinse: "#80deea", drain: "#64b5f6", spin: "#b388ff", dry: "#ffb74d", cool: "#90caf9",
   anticrease: "#90caf9", done: "#81c784", pause: "#ffb300", door: "#90a4ae", error: "#e57373", unavailable: "#78909c",
+  preheat: "#ffab40", cook: "#ff7043", oven_cool: "#90a4ae", clean: "#ff6d00", cooling: "#4fc3f7", boost: "#40c4ff", eco: "#81c784",
+  alarm: "#e57373", fridge_door: "#ff7043",
 };
 
 /* ============================== STYLE (kolory/układ typowe dla marek, bez logo) ============================== */
@@ -461,8 +479,11 @@ function topLoader(s, kind, stage, label, accent, content) {
 }
 
 /** Główna funkcja rysująca. */
-function alcDraw({ dev, model, style, stage, label, accent, vmax, steam, impeller, heatTop = true }) {
+function alcDraw({ dev, model, style, stage, label, accent, vmax, steam, impeller, heatTop = true, extra = {} }) {
   const s = style;
+  if (dev === "dishwasher") return dishwasherSvg(s, model, stage, label, accent);
+  if (dev === "fridge") return fridgeSvg(s, model, stage, label, accent, extra);
+  if (dev === "oven") return ovenSvg(s, model, stage === "oven_cool" ? "cool" : stage, label, accent, extra);
   if (dev === "washer" && (model === "top_us" || model === "top_eu")) {
     const kind = model === "top_us" ? "us" : "eu";
     return topLoader(s, kind, stage, label, accent, (W) => topContent(stage, kind, W, { vmax, steam, impeller }));
@@ -474,6 +495,216 @@ function alcDraw({ dev, model, style, stage, label, accent, vmax, steam, impelle
   if (dev === "dryer" && stage === "steam") content.inner = dryDrum({ heat: true, steam: true, v: 0.5 });
   return frontLoader(s, dev, stage, label, accent, content, model === "us" || model === "front_us");
 }
+
+/* ============================== ZMYWARKA ============================== */
+function dishInterior(W, stage, o) {
+  const { x, y, w, h } = W, cx = x + w / 2;
+  const up = y + h * 0.36, lo = y + h * 0.80, armLo = y + h * 0.9, armUp = y + h * 0.5;
+  let s = `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="url(#steel)"/>`;
+  // szuflady i naczynia
+  s += `<path d="M${x + 4} ${up} H${x + w - 4}" stroke="#90a4ae" stroke-width="2"/><path d="M${x + 4} ${lo} H${x + w - 4}" stroke="#90a4ae" stroke-width="2"/>`;
+  for (let i = 0; i < 5; i++) { const gx = x + 10 + i * (w - 20) / 5; s += `<path d="M${gx} ${up} l3 -18 h10 l3 18z" fill="#b3e5fc" fill-opacity=".35" stroke="#e1f5fe" stroke-width="1.2"/>`; }
+  for (let i = 0; i < 7; i++) { const px = x + 12 + i * (w - 40) / 7; s += `<ellipse cx="${px}" cy="${lo - 17}" rx="4.5" ry="17" fill="#eceff1" stroke="#b0bec5"/>`; }
+  s += `<rect x="${x + w - 24}" y="${lo - 22}" width="16" height="22" rx="2" fill="none" stroke="#90a4ae" stroke-width="1.5"/>` +
+    [0, 1, 2].map((i) => `<path d="M${x + w - 20 + i * 4} ${lo - 30} v26" stroke="#cfd8dc" stroke-width="1.6"/>`).join("");
+  const arm = (cy, len, dur, on) => {
+    const n = 12, a = [];
+    for (let i = 0; i <= n; i++) a.push((i / n) * Math.PI * 2);
+    const v = (fn) => a.map(fn).map(f1).join(";");
+    const anim = on ? `<animate attributeName="x1" values="${v((t) => cx + len * Math.cos(t))}" dur="${dur}s" repeatCount="indefinite"/><animate attributeName="x2" values="${v((t) => cx - len * Math.cos(t))}" dur="${dur}s" repeatCount="indefinite"/>` +
+      `<animate attributeName="y1" values="${v((t) => cy + 4 * Math.sin(t))}" dur="${dur}s" repeatCount="indefinite"/><animate attributeName="y2" values="${v((t) => cy - 4 * Math.sin(t))}" dur="${dur}s" repeatCount="indefinite"/>` : "";
+    return `<line x1="${cx + len}" y1="${cy}" x2="${cx - len}" y2="${cy}" stroke="#cfd8dc" stroke-width="4" stroke-linecap="round">${anim}</line><circle cx="${cx}" cy="${cy}" r="3.5" fill="#90a4ae"/>`;
+  };
+  const jets = (cy, top, col, n = 7) => Array.from({ length: n }, (_, i) => {
+    const jx = x + 12 + i * (w - 24) / (n - 1), b = f2((i * 0.13) % 0.5);
+    return `<path d="M${jx} ${cy} L${jx + (i % 2 ? 4 : -4)} ${top}" stroke="${col}" stroke-width="2" stroke-dasharray="4 5" stroke-linecap="round" opacity=".85"><animate attributeName="stroke-dashoffset" values="0;-18" dur=".35s" begin="${b}s" repeatCount="indefinite"/><animate attributeName="opacity" values=".9;.4;.9" dur="${f2(0.6 + (i % 3) * 0.2)}s" repeatCount="indefinite"/></path>`;
+  }).join("");
+  const spraying = ["wash", "prewash", "heat", "rinse", "soak"].includes(stage);
+  if (spraying) {
+    const col = stage === "rinse" ? "#e1f5fe" : "#4fc3f7";
+    s += jets(armLo - 2, lo - 30, col) + jets(armUp - 2, up - 24, col, 6);
+    s += `<rect x="${x}" y="${y + h - 6}" width="${w}" height="6" fill="url(#foamW)"/>`;
+    if (stage !== "rinse") s += bubbles(5, "#fff", y + h - 4, armLo - 14, x + 8, w - 16);
+  }
+  s += arm(armLo, w * 0.36, 1.1, spraying) + arm(armUp, w * 0.3, 0.9, spraying);
+  if (stage === "heat") s += `<rect x="${x + 8}" y="${y + h - 3}" width="${w - 16}" height="3" rx="1.5" fill="#ff5722"><animate attributeName="opacity" values=".5;1;.5" dur="1.4s" repeatCount="indefinite"/></rect>`;
+  if (stage === "dry") {
+    s += `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#ffb74d" opacity=".08"/>` +
+      steamPuffs([[cx - 30, lo, y + 6, 3.2, 0, 4, 12], [cx, lo, y + 4, 3.6, 1.1, 4, 13], [cx + 30, lo, y + 8, 3, 2, 4, 12]], "#fff", 0.45) +
+      Array.from({ length: 6 }, (_, i) => { const dx = x + 8 + i * (w - 16) / 5, b = f2(i * 0.7); return `<ellipse cx="${dx}" cy="${y + 6}" rx="1.6" ry="2.4" fill="#e1f5fe" opacity="0"><animate attributeName="cy" values="${y + 6};${y + h - 4}" dur="3.5s" begin="${b}s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;.8;.8;0" dur="3.5s" begin="${b}s" repeatCount="indefinite"/></ellipse>`; }).join("");
+  }
+  if (stage === "done") s += Array.from({ length: 6 }, (_, i) => { const sx = x + 14 + ((i * 29) % (w - 28)), sy = y + 14 + ((i * 41) % (h - 40)); return `<path d="M${sx} ${sy - 5} L${sx + 1.3} ${sy - 1.3} L${sx + 5} ${sy} L${sx + 1.3} ${sy + 1.3} L${sx} ${sy + 5} L${sx - 1.3} ${sy + 1.3} L${sx - 5} ${sy} L${sx - 1.3} ${sy - 1.3}z" fill="#fff"><animate attributeName="opacity" values="0;1;0" dur="1.6s" begin="${f2(i * 0.27)}s" repeatCount="indefinite"/></path>`; }).join("") +
+    `<g transform="translate(${cx - 100} ${y + h * 0.42 - 140})">${check}</g>`;
+  if (stage === "pause") s += `<g transform="translate(${cx - 100} ${y + h * 0.45 - 138})">${pauseIco}</g>`;
+  if (stage === "error") s += `<g transform="translate(${cx - 100} ${y + h * 0.45 - 140})">${errIco}</g>`;
+  return s;
+}
+function dishwasherSvg(s, model, stage, label, accent) {
+  const led = !["off", "unavailable"].includes(stage), builtin = model === "builtin";
+  const W = { x: 34, y: builtin ? 58 : 70, w: 132, h: builtin ? 150 : 146 };
+  const shake = ["wash", "prewash", "heat", "rinse"].includes(stage) ? `<animateTransform attributeName="transform" type="translate" values="0 0;.25 0;-.25 0;0 0" dur=".2s" repeatCount="indefinite"/>` : "";
+  let b = `<g>${shake}<rect x="18" y="22" width="164" height="${builtin ? 210 : 220}" rx="${builtin ? 6 : 14}" fill="url(#body)"/>`;
+  if (builtin) b += `<rect x="18" y="22" width="164" height="12" rx="4" fill="${s.panel}"/><rect x="74" y="24" width="52" height="8" rx="2" fill="${s.disp}"/>` + (label ? `<text x="100" y="31" text-anchor="middle" font-family="Arial" font-size="6.5" font-weight="700" fill="${accent}">${label}</text>` : "") +
+    `<rect x="60" y="40" width="80" height="6" rx="3" fill="${s.handle}"/>`;
+  else b += `<rect x="18" y="22" width="164" height="34" rx="14" fill="${s.panel}"/><rect x="18" y="44" width="164" height="12" fill="${s.panel}"/>` +
+    `<rect x="66" y="30" width="68" height="18" rx="4" fill="${s.disp}"/>` + dispText(100, 43, label, accent) +
+    [30, 42, 150, 162].map((bx) => `<circle cx="${bx}" cy="39" r="4" fill="${s.line}"/>`).join("") +
+    `<rect x="60" y="60" width="80" height="5" rx="2.5" fill="${s.handle}"/>`;
+  if (stage === "door") {
+    b += `<rect x="${W.x}" y="${W.y}" width="${W.w}" height="${W.h}" rx="8" fill="#37474f"/><g clip-path="url(#win)">${dishInterior(W, "idle", {})}<rect x="${W.x}" y="${W.y}" width="${W.w}" height="${W.h}" fill="#fff8e1" opacity=".15"/></g>` +
+      `<path d="M18 ${W.y + W.h + 4} L182 ${W.y + W.h + 4} L196 248 L4 248z" fill="url(#body)" stroke="${s.line}"/>`;
+  } else {
+    b += `<rect x="${W.x - 4}" y="${W.y - 4}" width="${W.w + 8}" height="${W.h + 8}" rx="10" fill="${s.ring}"/><g clip-path="url(#win)">${dishInterior(W, stage === "unavailable" ? "off" : stage, {})}</g>` +
+      `<rect x="${W.x}" y="${W.y}" width="${W.w}" height="${W.h}" rx="8" fill="url(#glassSheen)"/>` +
+      (led ? `<rect x="${W.x - 4}" y="${W.y - 4}" width="${W.w + 8}" height="${W.h + 8}" rx="10" fill="none" stroke="${accent}" stroke-width="2.5" opacity=".7"><animate attributeName="opacity" values=".85;.25;.85" dur="2s" repeatCount="indefinite"/></rect>` : "");
+  }
+  b += builtin ? `<rect x="18" y="226" width="164" height="8" fill="${s.body2}"/>` : `<rect x="30" y="236" width="18" height="6" rx="2" fill="${s.feet}"/><rect x="152" y="236" width="18" height="6" rx="2" fill="${s.feet}"/>`;
+  b += "</g>";
+  if (builtin && led && stage !== "door") b += `<ellipse cx="100" cy="244" rx="${stage === "done" ? 30 : 10}" ry="3" fill="${stage === "done" ? "#66bb6a" : "#ff1744"}" opacity=".85"><animate attributeName="opacity" values=".9;.4;.9" dur="2s" repeatCount="indefinite"/></ellipse>`;
+  return wrapSvg(grads(s) + APP_DEFS + `<clipPath id="win"><rect x="${W.x}" y="${W.y}" width="${W.w}" height="${W.h}" rx="8"/></clipPath>`, b);
+}
+
+/* ============================== LODÓWKA ============================== */
+function fridgeInterior(x, y, w, h, type, lightOn = true) {
+  const bg = type === "freezer" ? "url(#frz)" : "url(#frg)";
+  let s = `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${bg}"/>`;
+  const n = type === "freezer" ? 2 : 3;
+  for (let i = 1; i <= n; i++) s += `<rect x="${x + 2}" y="${y + (h * i) / (n + 1)}" width="${w - 4}" height="2.5" fill="#cfe8f5" opacity=".8"/>`;
+  const sh = (i) => y + (h * i) / (n + 1);
+  if (type === "freezer") {
+    s += `<rect x="${x + 8}" y="${sh(1) - 16}" width="${w * 0.35}" height="16" rx="2" fill="#90caf9"/><rect x="${x + w * 0.5}" y="${sh(1) - 12}" width="${w * 0.4}" height="12" rx="2" fill="#e1f5fe"/>` +
+      `<rect x="${x + 10}" y="${sh(2) - 14}" width="${w * 0.4}" height="14" rx="2" fill="#bbdefb"/><rect x="${x + w * 0.55}" y="${sh(2) - 10}" width="${w * 0.32}" height="10" rx="2" fill="#80deea"/>` +
+      `<rect x="${x + 6}" y="${y + h - 16}" width="${w - 12}" height="12" rx="2" fill="#e3f2fd" opacity=".9"/>`;
+  } else {
+    s += `<rect x="${x + 8}" y="${sh(1) - 22}" width="7" height="22" rx="2" fill="#81c784"/><rect x="${x + 18}" y="${sh(1) - 18}" width="7" height="18" rx="2" fill="#ffb74d"/><rect x="${x + w - 26}" y="${sh(1) - 14}" width="16" height="14" rx="3" fill="#fff59d"/>` +
+      `<circle cx="${x + 14}" cy="${sh(2) - 6}" r="6" fill="#e53935"/><circle cx="${x + 26}" cy="${sh(2) - 6}" r="6" fill="#7cb342"/><path d="M${x + w - 30} ${sh(2)} l14 -12 l6 12z" fill="#ffca28"/>` +
+      `<rect x="${x + w / 2 - 6}" y="${sh(3) - 20}" width="12" height="20" rx="2" fill="#eceff1"/><rect x="${x + w / 2 - 6}" y="${sh(3) - 24}" width="12" height="5" fill="#42a5f5"/>` +
+      `<rect x="${x + 6}" y="${y + h - 16}" width="${w - 12}" height="13" rx="3" fill="#a5d6a7" opacity=".7"/>`;
+  }
+  if (lightOn) s += `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="url(#fl)"/>`;
+  // zimne powietrze wypływa
+  s += steamPuffs([[x + w * 0.3, y + h - 6, y + h + 14, 2.6, 0, 4, 12], [x + w * 0.7, y + h - 4, y + h + 16, 3, 1.2, 4, 12]], "#e3f2fd", 0.5);
+  return s;
+}
+function fridgeSvg(s, model, stage, label, accent, o) {
+  const doors = { bottom_freezer: [[46, 8, 108, 140, "fridge", "l"], [46, 150, 108, 92, "freezer", "l"]],
+    top_freezer: [[46, 8, 108, 70, "freezer", "l"], [46, 80, 108, 162, "fridge", "l"]],
+    side_by_side: [[24, 8, 75, 234, "freezer", "r"], [101, 8, 75, 234, "fridge", "l"]],
+    french: [[30, 8, 69, 142, "fridge", "r"], [101, 8, 69, 142, "fridge", "l"], [30, 152, 140, 90, "freezer", "t"]],
+    single: [[46, 8, 108, 234, "fridge", "l"]] }[model] || [[46, 8, 108, 140, "fridge", "l"], [46, 150, 108, 92, "freezer", "l"]];
+  const bx = Math.min(...doors.map((d) => d[0])) - 2, bw = Math.max(...doors.map((d) => d[0] + d[2])) - bx + 2;
+  let b = `<rect x="${bx}" y="6" width="${bw}" height="238" rx="12" fill="${s.body2}"/>`;
+  let mainDone = false;
+  for (const [x, y, w, h, type, hs] of doors) {
+    const open = (type === "fridge" && o.doorFridge) || (type === "freezer" && o.doorFreezer);
+    if (open) {
+      b += fridgeInterior(x + 2, y + 2, w - 4, h - 4, type);
+      const hx = hs === "l" ? x + w : x;
+      const dir = hs === "l" ? 1 : -1;
+      if (hs === "t") b += `<path d="M${x} ${y + h} L${x + w} ${y + h} L${x + w + 8} ${y + h + 4} L${x - 8} ${y + h + 4}z" fill="url(#body)"/>`;
+      else b += `<path d="M${hx} ${y} L${hx + dir * 22} ${y + 8} L${hx + dir * 22} ${y + h - 8} L${hx} ${y + h}z" fill="url(#body)" stroke="${s.line}"/>` +
+        [0.25, 0.5, 0.75].map((f) => `<path d="M${hx + dir * 4} ${y + h * f} l${dir * 15} 3" stroke="#90a4ae" stroke-width="3"/>`).join("");
+      b += `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="6" fill="none" stroke="#ff7043" stroke-width="2"><animate attributeName="opacity" values="1;.2;1" dur="1s" repeatCount="indefinite"/></rect>`;
+    } else {
+      b += `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="8" fill="url(#body)" stroke="${s.line}" stroke-width=".8"/>`;
+      // uchwyt
+      if (hs === "l") b += `<rect x="${x + 6}" y="${y + (type === "freezer" && model === "bottom_freezer" ? 10 : h * 0.3)}" width="5" height="${type === "freezer" && model === "bottom_freezer" ? h * 0.5 : h * 0.4}" rx="2.5" fill="${s.handle}"/>`;
+      else if (hs === "r") b += `<rect x="${x + w - 11}" y="${y + h * 0.3}" width="5" height="${h * 0.4}" rx="2.5" fill="${s.handle}"/>`;
+      else b += `<rect x="${x + w * 0.3}" y="${y + 8}" width="${w * 0.4}" height="5" rx="2.5" fill="${s.handle}"/>`;
+      // odblask przesuwający się po drzwiach
+      b += `<clipPath id="dc${x}${y}"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="8"/></clipPath><g clip-path="url(#dc${x}${y})"><path d="M${x - 40} ${y} l20 0 l-40 ${h} l-20 0z" fill="#fff" opacity=".18"><animateTransform attributeName="transform" type="translate" values="0 0;${w + 90} 0;${w + 90} 0" keyTimes="0;.35;1" dur="7s" repeatCount="indefinite"/></path></g>`;
+      if (type === "freezer") b += [0, 1, 2].map((i) => `<path d="M${x + w * (0.35 + i * 0.2)} ${y + h * 0.55} m-3 0 h6 m-3 -3 v6 m-2 -4 l4 4 m0 -4 l-4 4" stroke="#b3e5fc" stroke-width="1"><animate attributeName="opacity" values="0;.9;0" dur="2.4s" begin="${i * 0.8}s" repeatCount="indefinite"/></path>`).join("");
+    }
+    if (type === "fridge" && !mainDone) {
+      mainDone = true;
+      const dx = hs === "r" ? x + 8 : x + w - 44, dy = y + 22;
+      if (!open) {
+        b += `<rect x="${dx}" y="${dy}" width="36" height="34" rx="5" fill="${s.disp}"/>` +
+          `<text x="${dx + 18}" y="${o.tFreezer !== null && o.tFreezer !== undefined ? dy + 14 : dy + 21}" text-anchor="middle" font-family="Arial" font-size="10" font-weight="700" fill="${accent}">${o.tFridge ?? "--"}°</text>` +
+          (o.tFreezer !== null && o.tFreezer !== undefined ? `<text x="${dx + 18}" y="${dy + 28}" text-anchor="middle" font-family="Arial" font-size="9" font-weight="700" fill="#90caf9">${o.tFreezer}°</text>` : "");
+        if (stage === "boost") b += `<text x="${dx + 18}" y="${dy - 4}" text-anchor="middle" font-size="12" fill="#4fc3f7">❄<animateTransform attributeName="transform" type="rotate" from="0 ${dx + 18} ${dy - 8}" to="360 ${dx + 18} ${dy - 8}" dur="3s" repeatCount="indefinite"/></text>`;
+        if (stage === "eco") b += `<text x="${dx + 18}" y="${dy - 4}" text-anchor="middle" font-size="11" fill="#81c784">🌿</text>`;
+        if (stage === "alarm") b += `<text x="${dx + 18}" y="${dy - 3}" text-anchor="middle" font-size="12" font-weight="700" fill="#e57373">!<animate attributeName="opacity" values="1;.2;1" dur=".8s" repeatCount="indefinite"/></text>`;
+      }
+    }
+  }
+  if (stage === "boost") b = `<rect x="${bx - 4}" y="2" width="${bw + 8}" height="246" rx="15" fill="none" stroke="#4fc3f7" stroke-width="3"><animate attributeName="opacity" values=".8;.2;.8" dur="1.6s" repeatCount="indefinite"/></rect>` + b +
+    Array.from({ length: 5 }, (_, i) => `<text x="${bx + 10 + i * bw / 5}" y="0" font-size="9" fill="#b3e5fc" opacity="0">❄<animateTransform attributeName="transform" type="translate" values="0 0;${(i % 2 ? 6 : -6)} 60" dur="${f2(3 + i * 0.4)}s" begin="${f2(i * 0.6)}s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;.9;0" dur="${f2(3 + i * 0.4)}s" begin="${f2(i * 0.6)}s" repeatCount="indefinite"/></text>`).join("");
+  if (stage === "alarm") b = `<rect x="${bx - 4}" y="2" width="${bw + 8}" height="246" rx="15" fill="none" stroke="#e57373" stroke-width="3"><animate attributeName="opacity" values="1;.2;1" dur=".8s" repeatCount="indefinite"/></rect>` + b;
+  if (stage === "off" || stage === "unavailable") b += `<rect x="${bx}" y="6" width="${bw}" height="238" rx="12" fill="#000" opacity=".25"/>`;
+  return wrapSvg(grads(s) + APP_DEFS, b);
+}
+
+/* ============================== PIEKARNIK ============================== */
+function ovenCavity(x, y, w, h, c) {
+  // c: {stage, mode, lamp, browning}
+  const cx = x + w / 2, cy = y + h / 2;
+  const hot = ["preheat", "cook", "clean"].includes(c.stage);
+  let s = `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="url(#cav)"/>`;
+  if (c.lamp || hot || c.stage === "door") s += `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#ffcc80" opacity="${c.lamp || c.stage === "door" ? 0.28 : 0.12}"/>`;
+  if (hot) s += `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="url(#ovenGlow)"><animate attributeName="opacity" values="${c.stage === "preheat" ? ".2;.9;.2" : ".6;1;.6"}" dur="${c.stage === "preheat" ? 2 : 3}s" repeatCount="indefinite"/></rect>`;
+  const zig = (yy) => { let p = `M${x + 8} ${yy}`; for (let i = x + 8; i < x + w - 8; i += 10) p += ` l5 3 l5 -3`; return p; };
+  const elCol = (on) => (on ? "#ff3d00" : "#5d4037");
+  const topOn = hot && ["conventional", "grill", "top", "clean", "warm"].includes(c.mode), botOn = hot && ["conventional", "bottom", "clean", "steam", "warm"].includes(c.mode);
+  s += `<path d="${zig(y + 6)}" stroke="${elCol(topOn)}" stroke-width="${c.mode === "grill" && hot ? 3 : 2}" fill="none">${topOn ? `<animate attributeName="opacity" values="1;.6;1" dur="1.2s" repeatCount="indefinite"/>` : ""}</path>`;
+  if (h > 60) s += `<path d="${zig(y + h - 6)}" stroke="${elCol(botOn)}" stroke-width="2" fill="none">${botOn ? `<animate attributeName="opacity" values="1;.6;1" dur="1.4s" repeatCount="indefinite"/>` : ""}</path>`;
+  // wiatrak (termoobieg)
+  if (h > 50) {
+    const fanOn = hot && ["fan", "steam", "defrost", "clean"].includes(c.mode);
+    s += `<circle cx="${cx}" cy="${cy - h * 0.08}" r="${Math.min(16, h * 0.18)}" fill="#3e2723" opacity=".6"/>` +
+      (fanOn ? `<circle cx="${cx}" cy="${cy - h * 0.08}" r="${Math.min(19, h * 0.21)}" fill="none" stroke="#ff3d00" stroke-width="2"><animate attributeName="opacity" values="1;.5;1" dur="1.3s" repeatCount="indefinite"/></circle>` : "") +
+      `<g>${fanOn ? `<animateTransform attributeName="transform" type="rotate" from="0 ${cx} ${cy - h * 0.08}" to="360 ${cx} ${cy - h * 0.08}" dur=".5s" repeatCount="indefinite"/>` : ""}` +
+      [0, 90, 180, 270].map((a) => `<path d="M${cx} ${cy - h * 0.08} q4 -6 0 -${Math.min(13, h * 0.15)} q-4 6 0 ${Math.min(13, h * 0.15)}" fill="#8d6e63" transform="rotate(${a} ${cx} ${cy - h * 0.08})"/>`).join("") + `</g>`;
+  }
+  // blacha + ciasto
+  if (c.stage !== "clean") {
+    const ty = y + h * 0.78;
+    s += `<rect x="${x + 10}" y="${ty}" width="${w - 20}" height="3" rx="1" fill="#90a4ae"/>`;
+    const cw2 = Math.min(56, w * 0.45);
+    const raw = "#f3dfb0", baked = "#c98a3d";
+    const fill = c.stage === "done" || c.stage === "cool" ? baked : c.stage === "cook" ? raw : raw;
+    s += `<path d="M${cx - cw2 / 2} ${ty} q0 -${h * 0.2} ${cw2 / 2} -${h * 0.22} q${cw2 / 2} 0 ${cw2 / 2} ${h * 0.22}z" fill="${fill}">` +
+      (c.stage === "cook" ? `<animate attributeName="fill" values="${raw};${baked}" dur="90s" fill="freeze"/><animateTransform attributeName="transform" type="scale" values="1 .85;1 1" dur="40s" fill="freeze" additive="sum"/>` : "") + `</path>`;
+  }
+  if (hot) s += [0.3, 0.5, 0.7].map((f, i) => `<path d="M${x + w * f} ${y + h * 0.7} q-3 -5 0 -10 q3 -5 0 -10" stroke="#ffccbc" stroke-width="1.5" fill="none" opacity="0"><animate attributeName="opacity" values="0;.7;0" dur="2s" begin="${i * 0.6}s" repeatCount="indefinite"/><animateTransform attributeName="transform" type="translate" values="0 4;0 -12" dur="2s" begin="${i * 0.6}s" repeatCount="indefinite"/></path>`).join("");
+  if (c.mode === "steam" && hot) s += steamPuffs([[cx - 20, y + h * 0.7, y + 8, 2.6, 0, 4, 11], [cx + 18, y + h * 0.7, y + 10, 2.9, 1, 4, 12]], "#fff", 0.55);
+  if (c.stage === "clean") s += `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#ff6d00" opacity=".35"><animate attributeName="opacity" values=".2;.55;.2" dur="2.4s" repeatCount="indefinite"/></rect>`;
+  if (c.stage === "done") s += `<g transform="translate(${cx - 100} ${y + h * 0.35 - 140}) scale(1)">${check}</g>`;
+  if (c.stage === "pause") s += `<g transform="translate(${cx - 100} ${y + h * 0.4 - 138})">${pauseIco}</g>`;
+  if (c.stage === "error") s += `<g transform="translate(${cx - 100} ${y + h * 0.4 - 140})">${errIco}</g>`;
+  return s;
+}
+function ovenSvg(s, model, stage, label, accent, o) {
+  const led = !["off", "unavailable"].includes(stage) || (o.lower && !["off", "idle", "unavailable"].includes(o.lower.stage));
+  const W = { x: 34, y: 94, w: 132, h: 118 };
+  let b = `<rect x="14" y="26" width="172" height="206" rx="10" fill="url(#body)"/>` +
+    `<rect x="14" y="26" width="172" height="40" rx="10" fill="${s.panel}"/><rect x="14" y="56" width="172" height="10" fill="${s.panel}"/>` +
+    dial(36, 46, 11, s) + dial(164, 46, 11, s) + `<rect x="64" y="36" width="72" height="20" rx="4" fill="${s.disp}"/>` + dispText(100, 50, label, accent, 64) +
+    `<rect x="24" y="72" width="152" height="7" rx="3.5" fill="${s.handle}"/>`;
+  if (stage === "door" && !o.dual) {
+    b += `<rect x="${W.x}" y="${W.y}" width="${W.w}" height="${W.h}" rx="6" fill="#3e2723"/><g clip-path="url(#win)">${ovenCavity(W.x, W.y, W.w, W.h, { stage: "door", mode: o.mode, lamp: true })}</g>` +
+      `<path d="M14 ${W.y + W.h + 6} L186 ${W.y + W.h + 6} L198 248 L2 248z" fill="url(#body)" stroke="${s.line}"/>`;
+  } else {
+    b += `<rect x="${W.x - 4}" y="${W.y - 4}" width="${W.w + 8}" height="${W.h + 8}" rx="9" fill="${s.ring}"/><g clip-path="url(#win)">`;
+    if (o.dual) {
+      const hh = W.h / 2 - 2;
+      b += ovenCavity(W.x, W.y, W.w, hh, { stage: o.upper.stage, mode: o.upper.mode, lamp: o.lamp }) +
+        `<rect x="${W.x}" y="${W.y + hh}" width="${W.w}" height="4" fill="#9e9e9e"/>` +
+        ovenCavity(W.x, W.y + hh + 4, W.w, hh, { stage: o.lower.stage, mode: o.lower.mode, lamp: o.lamp });
+    } else b += ovenCavity(W.x, W.y, W.w, W.h, { stage: stage === "unavailable" ? "off" : stage, mode: o.mode, lamp: o.lamp });
+    b += `</g><rect x="${W.x}" y="${W.y}" width="${W.w}" height="${W.h}" rx="6" fill="url(#glassSheen)"/>` +
+      (led ? `<rect x="${W.x - 4}" y="${W.y - 4}" width="${W.w + 8}" height="${W.h + 8}" rx="9" fill="none" stroke="${accent}" stroke-width="2" opacity=".6"><animate attributeName="opacity" values=".8;.25;.8" dur="2s" repeatCount="indefinite"/></rect>` : "");
+  }
+  b += `<rect x="14" y="222" width="172" height="10" rx="3" fill="${s.body2}"/>`;
+  return wrapSvg(grads(s) + APP_DEFS + `<clipPath id="win"><rect x="${W.x}" y="${W.y}" width="${W.w}" height="${W.h}" rx="6"/></clipPath>`, b);
+}
+const APP_DEFS = `<linearGradient id="steel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#546e7a"/><stop offset="1" stop-color="#263238"/></linearGradient>
+<linearGradient id="glassSheen" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".16"/><stop offset=".4" stop-color="#fff" stop-opacity="0"/></linearGradient>
+<linearGradient id="frg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fafdff"/><stop offset="1" stop-color="#d6ecf7"/></linearGradient>
+<linearGradient id="frz" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e3f2fd"/><stop offset="1" stop-color="#b3d9f2"/></linearGradient>
+<radialGradient id="fl" cx=".5" cy="0" r="1"><stop offset="0" stop-color="#fff8e1" stop-opacity=".7"/><stop offset="1" stop-color="#fff8e1" stop-opacity="0"/></radialGradient>
+<linearGradient id="cav" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3e2723"/><stop offset="1" stop-color="#1b0f0b"/></linearGradient>
+<radialGradient id="ovenGlow" cx=".5" cy=".5" r=".7"><stop offset="0" stop-color="#ff9100" stop-opacity=".55"/><stop offset="1" stop-color="#ff3d00" stop-opacity=".15"/></radialGradient>`;
 
 /* ============================== ROZPOZNAWANIE STANÓW ============================== */
 const _norm = (s) => String(s ?? "").trim().toLowerCase().split(".").pop().replace(/[\s\-]+/g, "_");
@@ -558,13 +789,17 @@ class AnimatedLaundryCard extends HTMLElement {
   _on(id) { const s = this._st(id); return !!s && ["on", "true", "1", "enabled", "yes"].includes(_norm(s.state)); }
   _style() {
     const c = this._config;
-    const base = typeof c.style === "object" ? { ..._W, ...c.style } : { ..._W, ...(ALC_STYLES[String(c.style || "white").toLowerCase()] || {}) };
+    const def = { oven: "black", fridge: "silver" }[c.device] || "white";
+    const base = typeof c.style === "object" ? { ..._W, ...c.style } : { ..._W, ...(ALC_STYLES[String(c.style || def).toLowerCase()] || {}) };
     return { ...base, ...(c.colors || {}) };
   }
   _model() {
-    const c = this._config;
-    const m = String(c.model || ALC_DEFAULT_MODEL[String(c.style || "").toLowerCase()] || "front").toLowerCase();
-    return { front: "front", front_eu: "front", eu: "front", top: "top_eu", top_eu: "top_eu", top_us: "top_us", us: c.device === "dryer" ? "us" : "top_us", front_us: "front_us" }[m] || "front";
+    const c = this._config, dev = c.device;
+    const m = String(c.model || ALC_DEFAULT_MODEL[String(c.style || "").toLowerCase()] || "").toLowerCase();
+    if (dev === "fridge") return ["bottom_freezer", "top_freezer", "side_by_side", "french", "single"].includes(m) ? m : "bottom_freezer";
+    if (dev === "dishwasher") return m === "builtin" || m === "built_in" ? "builtin" : "freestanding";
+    if (dev === "oven") return "builtin";
+    return { front: "front", front_eu: "front", eu: "front", top: "top_eu", top_eu: "top_eu", top_us: "top_us", us: dev === "dryer" ? "us" : "top_us", front_us: "front_us" }[m] || "front";
   }
   _build() {
     if (!this._root) this._root = this.attachShadow({ mode: "open" });
@@ -619,20 +854,85 @@ class AnimatedLaundryCard extends HTMLElement {
     });
     this._built = true;
   }
+  _ovenPhase(raw) {
+    const n = _norm(raw);
+    if (_NONE.includes(n) || /^(ready|idle|standby|off|none|stop|stopped)$/.test(n)) return null;
+    if (/pause/.test(n)) return "pause";
+    if (/error|fault|alarm/.test(n)) return "error";
+    if (/pre_?heat|heating_up|aufheiz/.test(n)) return "preheat";
+    if (/clean|pyro|self/.test(n)) return "clean";
+    if (/cool|abkühl/.test(n)) return "oven_cool";
+    if (/finish|done|complete|^end/.test(n)) return "done";
+    return "cook";
+  }
+  _ovenMode(raw) {
+    const n = _norm(raw);
+    if (_NONE.includes(n) || n === "others" || n === "other") return "conventional";
+    if (/steam|dampf|para|vapeur/.test(n)) return "steam";
+    if (/clean|pyro/.test(n)) return "clean";
+    if (/defrost|rozmr|auftau/.test(n)) return "defrost";
+    if (/warm|keep/.test(n)) return "warm";
+    if (/broil|grill/.test(n)) return "grill";
+    if (/convect|fan|hot_?air|heißluft|termo|circo|eco_?bake|air_?fry/.test(n)) return "fan";
+    if (/bottom|unter|dół|dol/.test(n)) return "bottom";
+    if (/^top|ober/.test(n)) return "top";
+    return "conventional";
+  }
+  _ovenUnit(prefix) {
+    const c = this._config, g = (k) => c[prefix + k];
+    const main = this._st(g("entity"));
+    const status = main ? alcStatus(main.state) : "unavailable";
+    const job = this._st(g("phase_entity"));
+    const ph = job ? this._ovenPhase(job.state) : null;
+    let stage;
+    if (status === "unavailable") stage = "unavailable";
+    else if (status === "error" || ph === "error") stage = "error";
+    else if (status === "pause" || ph === "pause") stage = "pause";
+    else if (ph) stage = ph;
+    else if (status === "running") stage = "cook";
+    else if (status === "done") stage = "done";
+    else stage = status === "off" ? "off" : "idle";
+    const md = this._st(g("mode_entity"));
+    return { stage, mode: this._ovenMode(md?.state), modeObj: md };
+  }
   _stage() {
-    const c = this._config, dev = c.device === "dryer" ? "dryer" : "washer";
+    const c = this._config, dev = ["dryer", "dishwasher", "fridge", "oven"].includes(c.device) ? c.device : "washer";
     const main = this._st(c.entity);
+    if (dev === "fridge") {
+      const any = (v) => (Array.isArray(v) ? v : v ? [v] : []).some((id) => this._on(id) || ["open", "opened"].includes(_norm(this._st(id)?.state)));
+      const doorFridge = any(c.door_entity), doorFreezer = any(c.freezer_door_entity);
+      let stage = "cooling";
+      if (!main || ["unavailable", "unknown"].includes(_norm(main.state))) stage = "unavailable";
+      else if (doorFridge || doorFreezer) stage = "fridge_door";
+      else if (any(c.alarm_entity)) stage = "alarm";
+      else if (any(c.boost_entity)) stage = "boost";
+      else if (any(c.eco_entity)) stage = "eco";
+      return { dev, stage, doorFridge, doorFreezer };
+    }
+    if (dev === "oven") {
+      const u = this._ovenUnit("");
+      const door = this._on(c.door_entity);
+      let stage = u.stage;
+      if (door && !["preheat", "cook", "clean"].includes(stage)) stage = "door";
+      const dual = !!(c.second_entity && (c.divider_entity ? this._on(c.divider_entity) : c.dual !== false));
+      const lower = dual ? this._ovenUnit("second_") : null;
+      if (dual && ["off", "idle"].includes(stage) && lower && !["off", "idle", "unavailable"].includes(lower.stage)) stage = lower.stage;
+      const ls = this._st(c.lamp_entity);
+      const lamp = !!ls && !["off", "none", "unavailable", "unknown", "0", "false", ""].includes(_norm(ls.state));
+      return { dev, stage, upper: u, lower, dual, lamp };
+    }
     const status = main ? alcStatus(main.state) : "unavailable";
     const door = this._st(c.door_entity);
     const doorOpen = door && ["on", "open", "opened", "true"].includes(_norm(door.state));
     const phaseObj = this._st(c.phase_entity);
-    const ph = alcPhase(phaseObj ? phaseObj.state : main?.state, dev, c.phase_map);
+    let ph = alcPhase(phaseObj ? phaseObj.state : main?.state, dev === "dishwasher" ? "washer" : dev, c.phase_map);
+    if (dev === "dishwasher") ph = { spin: "rinse", drain: "wash", fill: "wash", steam: "wash", cool: "dry", anticrease: "done", soak: "prewash" }[ph] || ph;
     let stage;
     if (status === "unavailable") stage = "unavailable";
     else if (status === "error" || ph === "error") stage = "error";
     else if (status === "pause" || ph === "pause") stage = "pause";
     else if (status === "running") stage = ph || (dev === "dryer" ? "dry" : "wash");
-    else if (status === "done" || ph === "done" || ph === "anticrease") stage = ph === "anticrease" ? "anticrease" : "done";
+    else if (status === "done" || ph === "done" || ph === "anticrease") stage = ph === "anticrease" && dev !== "dishwasher" ? "anticrease" : "done";
     else stage = status === "off" ? "off" : "idle";
     if (doorOpen && !["wash", "prewash", "soak", "heat", "steam", "rinse", "drain", "spin", "fill", "dry", "cool"].includes(stage)) stage = "door";
     if (dev === "dryer" && ["wash", "prewash", "soak", "heat", "rinse", "spin", "drain", "fill"].includes(stage)) stage = "dry";
@@ -643,70 +943,115 @@ class AnimatedLaundryCard extends HTMLElement {
     const v = s ? parseFloat(s.state) : NaN;
     return isNaN(v) || v <= 0 ? null : v;
   }
+  _fmtT(id) {
+    const st = this._st(id);
+    if (!st || _NONE.includes(_norm(st.state)) && st.state !== "0") return null;
+    const v = parseFloat(st.state);
+    return isNaN(v) ? null : Math.round(v);
+  }
+  _modeName(u) {
+    if (u.modeObj && !_NONE.includes(_norm(u.modeObj.state)) && !/^others?$/.test(_norm(u.modeObj.state)))
+      return this._hass.formatEntityState ? this._hass.formatEntityState(u.modeObj) : u.modeObj.state;
+    return "";
+  }
   _update() {
     if (!this._hass || !this._config) return;
     if (!this._built) this._build();
     const c = this._config, e = this._el;
-    const { dev, stage } = this._stage();
+    const info = this._stage();
+    const { dev, stage } = info;
     const model = this._model();
     const steamOn = this._on(c.steam_entity);
     const rpm = this._rpm() || 1000;
     const vmax = Math.max(1.2, Math.min(4.5, (rpm / 1400) * 4));
-    const lblKey = stage === "unavailable" ? "off" : stage;
-    const label = lblKey === "off" || lblKey === "idle" ? "" : stage === "done" && dev === "dryer" ? this._t("d_done_dryer") : this._t("d_" + lblKey);
+    const lblKey = stage === "unavailable" ? "off" : dev === "dishwasher" && ["done", "wash", "prewash"].includes(stage) ? "dish_" + stage : stage;
+    const noLabel = ["off", "idle", "cooling", "fridge_door", "boost", "eco", "alarm", "door"].includes(lblKey) && dev !== "washer" && dev !== "dryer";
+    const label = noLabel || lblKey === "off" || lblKey === "idle" ? (dev === "oven" && lblKey === "door" ? this._t("d_door") : "")
+      : stage === "done" && dev === "dryer" ? this._t("d_done_dryer") : this._t("d_" + lblKey);
     const accent = c.color || ALC_ACCENT[stage] || "#4fc3f7";
+    const extra = {};
+    if (dev === "fridge") Object.assign(extra, { doorFridge: info.doorFridge, doorFreezer: info.doorFreezer, tFridge: this._fmtT(c.fridge_temp_entity), tFreezer: this._fmtT(c.freezer_temp_entity) });
+    if (dev === "oven") {
+      const cv = (st) => (st === "oven_cool" ? "cool" : st === "unavailable" ? "off" : st);
+      Object.assign(extra, { mode: info.upper.mode, lamp: info.lamp, dual: info.dual, upper: { stage: cv(info.upper.stage), mode: info.upper.mode },
+        lower: info.lower ? { stage: cv(info.lower.stage), mode: info.lower.mode } : null });
+    }
     const styleKey = JSON.stringify([c.style, c.colors, model, c.impeller]);
-    const key = [dev, stage, label, stage === "spin" ? Math.round(vmax * 10) : 0, steamOn && ACTIVE.includes(stage), styleKey].join("|");
+    const key = [dev, stage, label, stage === "spin" ? Math.round(vmax * 10) : 0, steamOn && ACTIVE.includes(stage), styleKey, JSON.stringify(extra)].join("|");
     // obrazek generujemy TYLKO gdy zmienia się etap / wygląd – animacja nie restartuje się
     if (key !== this._key) {
       this._key = key;
       const svg = alcDraw({ dev, model, style: this._style(), stage: stage === "unavailable" ? "off" : stage, label, accent: ALC_ACCENT[stage] || accent,
-        vmax, steam: steamOn && ["wash", "prewash", "heat"].includes(stage), impeller: !!c.impeller });
+        vmax, steam: steamOn && ["wash", "prewash", "heat"].includes(stage), impeller: !!c.impeller, extra });
       e.img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
     }
     e.name.textContent = c.name || this._t(dev);
-    e.st.textContent = this._t(stage);
+    const stKey = { dishwasher: { dry: "dish_dry", done: "dish_done", wash: "dish_wash", prewash: "dish_prewash" }, oven: {} }[dev]?.[stage] || stage;
+    e.st.textContent = this._t(stKey);
     e.st.style.color = accent;
     e.fill.style.background = accent;
-    const active = ACTIVE.includes(stage);
+    const active = ACTIVE.includes(stage) || ["preheat", "cook", "oven_cool", "clean"].includes(stage);
+    const off = stage === "off" || stage === "unavailable";
 
-    // program / cykl
-    const pr = this._st(c.program_entity);
+    // program / tryb
     let prog = "";
-    if (pr && !_NONE.includes(_norm(pr.state))) {
-      const raw = pr.state;
-      prog = (c.program_map && (c.program_map[raw] ?? c.program_map[_norm(raw)])) ||
-        (/^\d+$/.test(raw) ? (c.program_map ? `${this._t("program")} ${raw}` : "") : (this._hass.formatEntityState ? this._hass.formatEntityState(pr) : raw));
-    }
     const tags = [];
-    if (steamOn) tags.push("♨ " + this._t("steam_on"));
+    if (dev === "oven") {
+      prog = this._modeName(info.upper) || (active ? this._t("m_" + info.upper.mode) : "");
+    } else if (dev !== "fridge") {
+      const pr = this._st(c.program_entity);
+      if (pr && !_NONE.includes(_norm(pr.state))) {
+        const raw = pr.state;
+        prog = (c.program_map && (c.program_map[raw] ?? c.program_map[_norm(raw)])) ||
+          (/^\d+$/.test(raw) ? (c.program_map ? `${this._t("program")} ${raw}` : "") : (this._hass.formatEntityState ? this._hass.formatEntityState(pr) : raw));
+      }
+      if (steamOn) tags.push("♨ " + this._t("steam_on"));
+    }
     e.prog.innerHTML = prog || tags.length ? `${prog ? this._esc(prog) : ""}${tags.map((t) => `<span class="tag">${this._esc(t)}</span>`).join("")}` : "";
-    e.prog.classList.toggle("hide", !(prog || tags.length) || stage === "off" || stage === "unavailable");
+    e.prog.classList.toggle("hide", !(prog || tags.length) || off);
 
     // etapy
-    const order = dev === "dryer" ? ["dry", "cool", "anticrease"] : ["wash", "rinse", "spin"];
+    let order = null;
+    if (dev === "washer") order = ["wash", "rinse", "spin"];
+    else if (dev === "dryer") order = stage === "cool" ? ["dry", "cool", "anticrease"] : ["dry", "anticrease"];
+    else if (dev === "dishwasher") order = ["wash", "rinse", "dry"];
     const toStep = { fill: "wash", prewash: "wash", soak: "wash", heat: "wash", steam: dev === "dryer" ? "dry" : "wash", drain: "spin" };
     const cur = toStep[stage] || stage;
-    let ci = order.indexOf(cur);
-    let ord = order;
-    if (dev === "dryer" && ci < 0) ci = -1;
-    if (dev === "dryer" && cur !== "cool") ord = order.filter((k) => k !== "cool"), (ci = ord.indexOf(cur));
-    if (c.show_steps && active && ci >= 0) {
-      e.steps.innerHTML = ord.map((k, i) => `<span class="${i < ci ? "ok" : i === ci ? "cur" : "todo"}" ${i === ci ? `style="color:${accent}"` : ""}>${i < ci ? "✓" : i === ci ? "●" : "○"} ${this._t("s_" + k)}</span>`).join('<span class="sep">›</span>');
+    const ci = order ? order.indexOf(cur) : -1;
+    if (c.show_steps && order && active && ci >= 0) {
+      e.steps.innerHTML = order.map((k, i) => `<span class="${i < ci ? "ok" : i === ci ? "cur" : "todo"}" ${i === ci ? `style="color:${accent}"` : ""}>${i < ci ? "✓" : i === ci ? "●" : "○"} ${this._t(dev === "dishwasher" && (k === "dry" || k === "wash") ? "s_dish_" + k : "s_" + k)}</span>`).join('<span class="sep">›</span>');
       e.steps.classList.remove("hide");
     } else e.steps.classList.add("hide");
 
     // szczegóły
     const det = [];
-    const tp = this._st(c.temperature_entity);
-    if (tp && !_NONE.includes(_norm(tp.state))) {
-      const tv = parseFloat(tp.state);
-      det.push("🌡 " + (isNaN(tv) ? (_norm(tp.state) === "cold" ? this._t("cold") : tp.state) : tv + "°C"));
+    let pct = null;
+    if (dev === "fridge") {
+      const tf = this._fmtT(c.fridge_temp_entity), tz = this._fmtT(c.freezer_temp_entity);
+      if (tf !== null) det.push(`${this._t("fridge")} ${tf}°C`);
+      if (tz !== null) det.push(`${this._t("freezer")} ${tz}°C`);
+    } else if (dev === "oven") {
+      const cur = this._fmtT(c.temperature_entity), set = this._fmtT(c.setpoint_entity);
+      if (active && (cur !== null || set !== null)) det.push(`🌡 ${cur ?? "–"}${set ? ` / ${set}` : ""}°C`);
+      if (stage === "preheat" && cur !== null && set) pct = (100 * cur) / set;
+      if (info.dual && info.lower) {
+        const ls = info.lower.stage;
+        if (!["off", "idle", "unavailable"].includes(ls)) {
+          const lt = this._fmtT(c.second_temperature_entity), lset = this._fmtT(c.second_setpoint_entity);
+          det.push(`${this._t("lower")}: ${this._t(ls)}${lt !== null ? ` ${lt}${lset ? "/" + lset : ""}°C` : ""}`);
+        }
+      }
+    } else {
+      const tp = this._st(c.temperature_entity);
+      if (tp && !_NONE.includes(_norm(tp.state))) {
+        const tv = parseFloat(tp.state);
+        det.push("🌡 " + (isNaN(tv) ? (_norm(tp.state) === "cold" ? this._t("cold") : tp.state) : tv + "°C"));
+      }
+      if (this._rpm() && dev === "washer") det.push(`🌀 ${this._rpm()} ${this._t("rpm")}`);
     }
-    if (this._rpm() && dev === "washer") det.push(`🌀 ${this._rpm()} ${this._t("rpm")}`);
     (c.extra_entities || []).forEach((id) => { const s = this._st(id); if (s) det.push(this._hass.formatEntityState ? this._hass.formatEntityState(s) : s.state); });
     e.det.textContent = det.join(" · ");
-    e.det.classList.toggle("hide", !det.length || stage === "off" || stage === "unavailable");
+    e.det.classList.toggle("hide", !det.length || off);
 
     // czas
     const mins = active ? alcMinutes(this._st(c.remaining_entity)) : null;
@@ -717,13 +1062,24 @@ class AnimatedLaundryCard extends HTMLElement {
       e.time.classList.remove("hide"); e.end.classList.remove("hide");
     } else {
       e.time.classList.add("hide");
-      const hint = stage === "done" ? "take_out" : stage === "idle" ? "idle_hint" : stage === "off" || stage === "unavailable" ? "off_hint" : null;
-      if (hint) { e.end.textContent = this._t(hint); e.end.classList.remove("hide"); } else e.end.classList.add("hide");
+      let hint = null;
+      if (dev === "fridge" && stage === "fridge_door") {
+        const ids = [].concat(c.door_entity || [], c.freezer_door_entity || []);
+        const since = Math.max(...ids.map((id) => { const st = this._st(id); return st && this._on(id) ? Date.parse(st.last_changed) : 0; }));
+        const sec = since ? Math.round((Date.now() - since) / 1000) : 0;
+        e.end.textContent = sec ? `${this._t("open_for")} ${sec >= 60 ? Math.floor(sec / 60) + " min " : ""}${sec % 60} s` : "";
+        e.end.classList.toggle("hide", !sec);
+        if (!this._tick) this._tick = setInterval(() => this._hass && this._update(), 1000);
+      } else {
+        if (this._tick) { clearInterval(this._tick); this._tick = null; }
+        hint = stage === "done" ? (dev === "dishwasher" ? "take_out_dish" : dev === "oven" ? "food_ready" : "take_out")
+          : stage === "idle" && dev !== "oven" ? "idle_hint" : off && dev !== "fridge" ? "off_hint" : null;
+        if (hint) { e.end.textContent = this._t(hint); e.end.classList.remove("hide"); } else e.end.classList.add("hide");
+      }
     }
     // postęp
-    let pct = null;
     const ps = this._st(c.progress_entity);
-    if (ps) pct = parseFloat(ps.state);
+    if (pct === null && ps) pct = parseFloat(ps.state);
     if ((pct === null || isNaN(pct)) && mins !== null && c.total_entity) {
       const tot = alcMinutes(this._st(c.total_entity));
       if (tot) pct = 100 * (1 - mins / tot);
@@ -731,6 +1087,7 @@ class AnimatedLaundryCard extends HTMLElement {
     if (active && pct !== null && !isNaN(pct)) { e.fill.style.width = Math.max(0, Math.min(100, pct)) + "%"; e.bar.classList.remove("hide"); }
     else e.bar.classList.add("hide");
   }
+  disconnectedCallback() { if (this._tick) { clearInterval(this._tick); this._tick = null; } }
   _esc(s) { return String(s ?? "").replace(/[&<>"]/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[ch])); }
 }
 
