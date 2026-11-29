@@ -1,6 +1,6 @@
 {
-  "name": "Animated Laundry Card",
-  "filename": "animated-laundry-card.js",
+  "name": "Animated Appliance Card (AGD)",
+  "filename": "animated-appliance-card.js",
   "render_readme": true,
   "homeassistant": "2024.8.0"
 }

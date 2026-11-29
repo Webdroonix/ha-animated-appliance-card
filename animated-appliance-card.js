@@ -1,12 +1,12 @@
 /*
- * Animated Laundry Card – animowana karta pralki i suszarki dla Home Assistant
- * https://github.com/Webdroonix/ha-animated-laundry-card  (MIT)
+ * Animated Appliance Card – animowana karta AGD (pralki, suszarki, zmywarki, lodówki, piekarniki) dla Home Assistant
+ * https://github.com/Webdroonix/ha-animated-appliance-card  (MIT)
  *
  * Rysunki są generowane w przeglądarce (SVG + SMIL): typ urządzenia (od przodu / od góry EU / od góry US),
  * styl (kolory i układ typowe dla marek – bez logo) i etap (pranie, para, płukanie, wirowanie, suszenie...).
  * Obrazek zmienia się tylko przy zmianie etapu, więc animacja nie zaczyna się od nowa przy każdej aktualizacji.
  */
-const ALC_VERSION = "3.0.0";
+const ALC_VERSION = "3.1.0";
 
 /* ============================== TEKSTY ============================== */
 const ALC_T = {
@@ -771,7 +771,7 @@ class AnimatedLaundryCard extends HTMLElement {
     return { entity: w, device: "washer", model: "front", style: "white" };
   }
   setConfig(config) {
-    if (!config || !config.entity) throw new Error("animated-laundry-card: podaj 'entity' (stan pralki/suszarki)");
+    if (!config || !config.entity) throw new Error("animated-appliance-card: podaj 'entity' (stan pralki/suszarki)");
     this._config = { device: "washer", glass: true, show_steps: true, ...config };
     this._key = null;
     if (this._root) this._root.innerHTML = "";
@@ -1091,15 +1091,17 @@ class AnimatedLaundryCard extends HTMLElement {
   _esc(s) { return String(s ?? "").replace(/[&<>"]/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[ch])); }
 }
 
-if (!customElements.get("animated-laundry-card")) {
-  customElements.define("animated-laundry-card", AnimatedLaundryCard);
+if (!customElements.get("animated-appliance-card")) {
+  customElements.define("animated-appliance-card", AnimatedLaundryCard);
+  // stara nazwa – dalej działa
+  if (!customElements.get("animated-laundry-card")) customElements.define("animated-laundry-card", class extends AnimatedLaundryCard {});
   window.customCards = window.customCards || [];
   window.customCards.push({
-    type: "animated-laundry-card",
-    name: "Animated Laundry Card",
-    description: "Animowana pralka / suszarka – od przodu, od góry (EU/US), style marek, pranie, para, płukanie, wirowanie, suszenie",
+    type: "animated-appliance-card",
+    name: "Animated Appliance Card (AGD)",
+    description: "Animowane AGD: pralka, suszarka, zmywarka, lodówka, piekarnik – style marek, etapy na żywo",
     preview: true,
-    documentationURL: "https://github.com/Webdroonix/ha-animated-laundry-card",
+    documentationURL: "https://github.com/Webdroonix/ha-animated-appliance-card",
   });
-  console.info(`%c ANIMATED-LAUNDRY-CARD %c v${ALC_VERSION} `, "background:#4fc3f7;color:#000;font-weight:700", "background:#333;color:#fff");
+  console.info(`%c ANIMATED-APPLIANCE-CARD %c v${ALC_VERSION} `, "background:#4fc3f7;color:#000;font-weight:700", "background:#333;color:#fff");
 }

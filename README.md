@@ -1,7 +1,11 @@
-# 🧺 Animated Laundry Card – pralki, suszarki, zmywarki, lodówki, piekarniki
+# 🏠 Animated Appliance Card – animowana karta AGD
 
-Animowana karta pralki i suszarki do Home Assistant. Pokazuje **na żywo, co dzieje się w bębnie** –
-działa z każdą pralką i suszarką, która ma w HA encję ze stanem.
+Pralki, suszarki, zmywarki, lodówki i piekarniki – na żywo pokazuje, co dzieje się w środku.
+
+> Dawniej *Animated Laundry Card* – stara nazwa `custom:animated-laundry-card` nadal działa.
+
+Animowana karta AGD do Home Assistant. Pokazuje **na żywo, co dzieje się w środku** –
+działa z każdym urządzeniem, które ma w HA encję ze stanem.
 
 *An animated washer & dryer card for Home Assistant that shows what is happening inside the drum – works with any washer or dryer.* (English below)
 
@@ -66,7 +70,7 @@ Style odwzorowują typowe kolory i układ panelu/drzwi danej marki (kolor korpus
 | `oven` | – (także dwie komory) | grzałki góra/dół, termoobieg z wiatrakiem, grill, para, piroliza, nagrzewanie (pasek temp. do zadanej), rumieniące się ciasto, światło w środku |
 
 ```yaml
-type: custom:animated-laundry-card
+type: custom:animated-appliance-card
 device: dishwasher
 model: builtin
 entity: sensor.zmywarka_stan
@@ -76,7 +80,7 @@ program_entity: select.zmywarka_program
 ```
 
 ```yaml
-type: custom:animated-laundry-card
+type: custom:animated-appliance-card
 device: fridge
 model: bottom_freezer
 entity: sensor.lodowka_temperatura
@@ -90,7 +94,7 @@ alarm_entity: binary_sensor.lodowka_alarm
 ```
 
 ```yaml
-type: custom:animated-laundry-card
+type: custom:animated-appliance-card
 device: oven
 style: black
 entity: sensor.piekarnik_machine_state            # ready / running / paused
@@ -112,24 +116,24 @@ divider_entity: binary_sensor.piekarnik_przegroda  # włożona przegroda = dwie 
 
 ## Instalacja
 
-**HACS:** HACS → ⋮ → *Własne repozytoria* → wklej `https://github.com/Webdroonix/ha-animated-laundry-card`, kategoria **Dashboard** → zainstaluj → odśwież przeglądarkę.
+**HACS:** HACS → ⋮ → *Własne repozytoria* → wklej `https://github.com/Webdroonix/ha-animated-appliance-card`, kategoria **Dashboard** → zainstaluj → odśwież przeglądarkę.
 
-**Ręcznie:** skopiuj `animated-laundry-card.js` do `/config/www/` i dodaj zasób
-`/local/animated-laundry-card.js` (typ: *Moduł JavaScript*) w Ustawienia → Panele → Zasoby.
+**Ręcznie:** skopiuj `animated-appliance-card.js` do `/config/www/` i dodaj zasób
+`/local/animated-appliance-card.js` (typ: *Moduł JavaScript*) w Ustawienia → Panele → Zasoby.
 
 ## Konfiguracja
 
 Najprostsza (wystarczy encja stanu):
 
 ```yaml
-type: custom:animated-laundry-card
+type: custom:animated-appliance-card
 entity: sensor.pralka_stan
 ```
 
 Pełna:
 
 ```yaml
-type: custom:animated-laundry-card
+type: custom:animated-appliance-card
 device: washer                 # washer | dryer
 model: front                   # front | top_eu | top_us | us (suszarka)
 style: electrolux              # styl marki albo white/black/silver/graphite
@@ -167,7 +171,7 @@ Wartości etapów dla `phase_map`: `fill`, `prewash`, `soak`, `wash`, `heat`, `s
 <details><summary>ConnectLife (Hisense, Gorenje)</summary>
 
 ```yaml
-type: custom:animated-laundry-card
+type: custom:animated-appliance-card
 entity: sensor.pralka_machine_status
 phase_entity: sensor.pralka_current_program_phase
 phase_map: {"1": fill, "2": wash, "3": wash, "4": rinse, "5": rinse, "6": spin, "7": spin, "8": spin, "10": done}
@@ -180,7 +184,7 @@ remaining_entity: sensor.pralka_remaining_time_of_selected_program
 <details><summary>LG ThinQ</summary>
 
 ```yaml
-type: custom:animated-laundry-card
+type: custom:animated-appliance-card
 entity: sensor.pralka_current_status      # washing / rinsing / spinning / end ...
 remaining_entity: sensor.pralka_remaining_time
 ```
@@ -189,7 +193,7 @@ remaining_entity: sensor.pralka_remaining_time
 <details><summary>SmartThings (Samsung)</summary>
 
 ```yaml
-type: custom:animated-laundry-card
+type: custom:animated-appliance-card
 entity: sensor.pralka_machine_state       # run / pause / stop
 phase_entity: sensor.pralka_job_state     # wash / rinse / spin / weightSensing / finish
 remaining_entity: sensor.pralka_completion_time
@@ -199,7 +203,7 @@ remaining_entity: sensor.pralka_completion_time
 <details><summary>Home Connect (Bosch, Siemens)</summary>
 
 ```yaml
-type: custom:animated-laundry-card
+type: custom:animated-appliance-card
 entity: sensor.pralka_operation_state
 remaining_entity: sensor.pralka_program_finish_time
 progress_entity: sensor.pralka_program_progress
@@ -209,7 +213,7 @@ progress_entity: sensor.pralka_program_progress
 <details><summary>Suszarka / dryer</summary>
 
 ```yaml
-type: custom:animated-laundry-card
+type: custom:animated-appliance-card
 device: dryer
 entity: sensor.suszarka_status
 phase_entity: sensor.suszarka_phase       # drying / cooling / anti_crease / finished
@@ -232,7 +236,7 @@ anti-crease, pause, door open, done and error. The animation only changes when t
 never restarts on every remaining-time update. Stage names from LG, SmartThings, Home Connect, Miele,
 Electrolux, Haier/hOn, ConnectLife and others are recognised automatically; numeric stages can be mapped with `phase_map`.
 
-Install via HACS (custom repository, category *Dashboard*) or copy `animated-laundry-card.js` to `/config/www`
+Install via HACS (custom repository, category *Dashboard*) or copy `animated-appliance-card.js` to `/config/www`
 and add it as a JavaScript module resource. See the YAML examples above (all options are the same).
 
 ## Licencja / License
