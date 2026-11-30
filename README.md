@@ -2,6 +2,10 @@
 
 # 🏠 Animated Appliance Card – animowana karta AGD
 
+[![HACS](https://img.shields.io/badge/HACS-Custom-41BDF5.svg)](https://hacs.xyz) [![Release](https://img.shields.io/github/v/release/Webdroonix/ha-animated-appliance-card)](https://github.com/Webdroonix/ha-animated-appliance-card/releases) [![Validate](https://github.com/Webdroonix/ha-animated-appliance-card/actions/workflows/validate.yml/badge.svg)](https://github.com/Webdroonix/ha-animated-appliance-card/actions/workflows/validate.yml) ![License](https://img.shields.io/github/license/Webdroonix/ha-animated-appliance-card)
+
+[![Open in HACS](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=Webdroonix&repository=ha-animated-appliance-card&category=plugin)
+
 Pralki, suszarki, zmywarki, lodówki, piekarniki, piece gazowe, pompy ciepła, klimatyzatory i roboty sprzątające – na żywo pokazuje, co dzieje się w środku.
 
 > Dawniej *Animated Laundry Card* – stara nazwa `custom:animated-laundry-card` nadal działa.
