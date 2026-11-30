@@ -1,5 +1,8 @@
 # Changelog
 
+## 3.6.2
+- Automatyczna walidacja HACS, odznaki i przycisk „Open in HACS” w README; przygotowanie do domyślnej listy HACS.
+
 ## 3.6.1
 - Naprawa: mapa 3D była „płaska” (bez ścian i robota 3D), gdy karta pokazywała pokoje – warstwa podświetlenia pokoi spłaszczała scenę 3D w przeglądarce. Lepsze dopasowanie rozmiaru mapy.
 
