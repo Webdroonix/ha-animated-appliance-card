@@ -2,7 +2,7 @@
 
 # 🏠 Animated Appliance Card – animowana karta AGD
 
-[![HACS](https://img.shields.io/badge/HACS-Custom-41BDF5.svg)](https://hacs.xyz) [![Release](https://img.shields.io/github/v/release/Webdroonix/ha-animated-appliance-card)](https://github.com/Webdroonix/ha-animated-appliance-card/releases) [![Validate](https://github.com/Webdroonix/ha-animated-appliance-card/actions/workflows/validate.yml/badge.svg)](https://github.com/Webdroonix/ha-animated-appliance-card/actions/workflows/validate.yml) ![License](https://img.shields.io/github/license/Webdroonix/ha-animated-appliance-card)
+[![HACS](https://img.shields.io/badge/HACS-Default-41BDF5.svg)](https://hacs.xyz) [![Release](https://img.shields.io/github/v/release/Webdroonix/ha-animated-appliance-card)](https://github.com/Webdroonix/ha-animated-appliance-card/releases) [![Validate](https://github.com/Webdroonix/ha-animated-appliance-card/actions/workflows/validate.yml/badge.svg)](https://github.com/Webdroonix/ha-animated-appliance-card/actions/workflows/validate.yml) ![License](https://img.shields.io/github/license/Webdroonix/ha-animated-appliance-card)
 
 [![Open in HACS](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=Webdroonix&repository=ha-animated-appliance-card&category=plugin)
 
@@ -258,7 +258,7 @@ room_labels: false      # bez podpisów
 
 ## Instalacja
 
-**HACS:** HACS → ⋮ → *Własne repozytoria* → wklej `https://github.com/Webdroonix/ha-animated-appliance-card`, kategoria **Dashboard** → zainstaluj → odśwież przeglądarkę.
+**HACS:** w HACS wyszukaj **Animated Appliance Card** (albo kliknij przycisk **Open in HACS** na górze) → Pobierz → odśwież przeglądarkę.
 
 **Ręcznie:** skopiuj `animated-appliance-card.js` do `/config/www/` i dodaj zasób
 `/local/animated-appliance-card.js` (typ: *Moduł JavaScript*) w Ustawienia → Panele → Zasoby.
@@ -380,7 +380,7 @@ Electrolux, Haier/hOn, ConnectLife and others are recognised automatically; nume
 
 **New in 3.5.0:** whole-home 3D map – rooms from the vacuum map are matched to HA areas by name; rooms glow when lights are on, pulse on motion, show temperature and open doors; tap a room name to toggle its lights (`map_layout: full`). **3.4.0:** 3D vacuum map (`map_entity: image.robot_map`) – your real map with extruded walls, room colours and a 3D robot at its real position. **3.3.0:** heat pump (`heat_pump` – spinning fan, defrost, DHW tank), air conditioner (`ac` – swinging flap, airflow by fan speed, room thermometer) and robot vacuum (`vacuum` – zig-zag driving, brushes, mop trail, docking/charging). **3.2.0:** gas boiler (`device: boiler`) – flame size follows burner modulation, circulation pump, flowing pipes (heating, hot water, gas, cold water), warming radiator, hot-water tap, optional storage tank (`model: system`), brand styles `viessmann`, `vaillant`, `buderus`, `junkers`. Dishwashers, fridges and ovens were added in 3.0.0. After updating, hard-refresh the browser (Ctrl+F5).
 
-Install via HACS (custom repository, category *Dashboard*) or copy `animated-appliance-card.js` to `/config/www`
+Install via HACS: search for **Animated Appliance Card** (or use the **Open in HACS** button above) or copy `animated-appliance-card.js` to `/config/www`
 and add it as a JavaScript module resource. See the YAML examples above (all options are the same).
 
 ## Licencja / License
