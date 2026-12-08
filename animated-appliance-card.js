@@ -6,7 +6,7 @@
  * styl (kolory i układ typowe dla marek – bez logo) i etap (pranie, para, płukanie, wirowanie, suszenie...).
  * Obrazek zmienia się tylko przy zmianie etapu, więc animacja nie zaczyna się od nowa przy każdej aktualizacji.
  */
-const ALC_VERSION = "3.6.2";
+const ALC_VERSION = "3.6.3";
 
 /* ============================== TEKSTY ============================== */
 const ALC_T = {
@@ -1085,7 +1085,7 @@ class AnimatedLaundryCard extends HTMLElement {
           transition: transform .25s cubic-bezier(.2,.9,.3,1.4); }
         ha-card:active { transform: scale(.985); }
         .wrap { display:flex; align-items:center; gap:14px; }
-        .pic { width:44%; max-width:${c.image_size || 190}px; flex:none; aspect-ratio:200/250; }
+        .pic { width:44%; max-width:${Number(c.image_size) || 190}px; flex:none; aspect-ratio:200/250; }
         .pic img { width:100%; height:100%; display:block; filter: drop-shadow(0 6px 10px rgba(0,0,0,.35)); }
         .info { display:flex; flex-direction:column; gap:3px; min-width:0; flex:1; }
         small { color:var(--secondary-text-color); font-size:.8em; text-transform:uppercase; letter-spacing:1px; }
@@ -1101,7 +1101,7 @@ class AnimatedLaundryCard extends HTMLElement {
         .bar { height:6px; border-radius:3px; background:rgba(127,127,127,.25); overflow:hidden; margin-top:6px; }
         .bar i { display:block; height:100%; width:0; border-radius:3px; transition: width 1s ease; }
         .hide { display:none !important; }
-        .pic.map { width:52%; max-width:${c.image_size || 280}px; aspect-ratio:1/1; }
+        .pic.map { width:52%; max-width:${Number(c.image_size) || 280}px; aspect-ratio:1/1; }
         .m3d { position:relative; width:100%; height:100%; perspective:900px; perspective-origin:50% 40%; overflow:hidden; contain:paint; isolation:isolate; border-radius:18px; -webkit-mask-image:-webkit-radial-gradient(white, black); }
         .m3d .fit { position:absolute; left:50%; top:52%; transform-style:preserve-3d; }
         .m3d .tilt { position:absolute; transform-style:preserve-3d; animation: alcSway 22s ease-in-out infinite; }
@@ -1117,7 +1117,7 @@ class AnimatedLaundryCard extends HTMLElement {
         .m3d .bot .ring { inset:-35%; border:3px solid var(--alc-acc, #4fc3f7); opacity:0; }
         .m3d .bot.run .ring { animation: alcPing 1.8s ease-out infinite; }
         .m3d .bot.err .ring { border-color:#e57373; animation: alcPing 1s ease-out infinite; }
-        .pic.map.full { width:100%; max-width:none; aspect-ratio:auto; height:min(${c.map_height || 420}px, 105vw); }
+        .pic.map.full { width:100%; max-width:none; aspect-ratio:auto; height:min(${Number(c.map_height) || 420}px, 105vw); }
         .wrap.full { flex-direction:column; align-items:stretch; }
         .m3d .room { position:absolute; transform-style:preserve-3d; pointer-events:none; }
         .m3d .glow { transition: opacity .8s ease; opacity:0; }
@@ -1424,7 +1424,7 @@ class AnimatedLaundryCard extends HTMLElement {
     const cur = toStep[stage] || stage;
     const ci = order ? order.indexOf(cur) : -1;
     if (c.show_steps && order && active && ci >= 0) {
-      e.steps.innerHTML = order.map((k, i) => `<span class="${i < ci ? "ok" : i === ci ? "cur" : "todo"}" ${i === ci ? `style="color:${accent}"` : ""}>${i < ci ? "✓" : i === ci ? "●" : "○"} ${this._t(dev === "dishwasher" && (k === "dry" || k === "wash") ? "s_dish_" + k : "s_" + k)}</span>`).join('<span class="sep">›</span>');
+      e.steps.innerHTML = order.map((k, i) => `<span class="${i < ci ? "ok" : i === ci ? "cur" : "todo"}" ${i === ci ? `style="color:${this._esc(accent)}"` : ""}>${i < ci ? "✓" : i === ci ? "●" : "○"} ${this._t(dev === "dishwasher" && (k === "dry" || k === "wash") ? "s_dish_" + k : "s_" + k)}</span>`).join('<span class="sep">›</span>');
       e.steps.classList.remove("hide");
     } else e.steps.classList.add("hide");
 
@@ -1745,7 +1745,7 @@ class AnimatedLaundryCard extends HTMLElement {
   }
   disconnectedCallback() {
     if (this._ro) { this._ro.disconnect(); this._ro = null; } if (this._tick) { clearInterval(this._tick); this._tick = null; } }
-  _esc(s) { return String(s ?? "").replace(/[&<>"]/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[ch])); }
+  _esc(s) { return String(s ?? "").replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch])); }
 }
 
 if (!customElements.get("animated-appliance-card")) {
