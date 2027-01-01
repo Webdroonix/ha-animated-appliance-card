@@ -1729,7 +1729,14 @@ class AnimatedLaundryCard extends HTMLElement {
     if (mins !== null && mins > 0) {
       e.time.textContent = (mins >= 60 ? Math.floor(mins / 60) + " h " : "") + (mins % 60) + " min";
       const end = new Date(Date.now() + mins * 60000);
-      e.end.innerHTML = `${this._t("end_at")} <b>${end.toLocaleTimeString(this._hass.locale?.language || undefined, { hour: "2-digit", minute: "2-digit" })}</b>`;
+      e.end.innerHTML = `${this._t("end_at")} <b>${(() => {
+        const loc = this._hass.locale || {};
+        const opts = { hour: "2-digit", minute: "2-digit" };
+        if (loc.time_format === "24") opts.hourCycle = "h23";
+        else if (loc.time_format === "12") opts.hour12 = true;
+        const lang = loc.time_format === "system" ? undefined : (loc.language || undefined);
+        return end.toLocaleTimeString(lang, opts);
+      })()}</b>`;
       e.time.classList.remove("hide"); e.end.classList.remove("hide");
     } else {
       e.time.classList.add("hide");
