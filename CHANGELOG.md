@@ -1,5 +1,8 @@
 # Changelog
 
+## 3.7.1
+- Godzina końca pracy trzyma się formatu czasu (12/24 h) z profilu użytkownika w Home Assistant, a nie samego języka. Dzięki @IliyanLaskov (#2)!
+
 ## 3.7.0
 - Nowe urządzenie `device: printer` – drukarka / urządzenie wielofunkcyjne: drukowanie (głowica jeździ, kartka wychodzi i zadrukowuje się linijka po linijce), skanowanie (światło pod pokrywą), kopiowanie, przygotowanie, uśpienie, brak papieru, zacięcie, otwarta pokrywa, brak/mało atramentu.
 - Modele `inktank` (zbiorniki z przodu, domyślny), `inkjet`, `laser` (toner); style `brother`, `epson`, `hp`, `canon` (same kolory, bez logo).

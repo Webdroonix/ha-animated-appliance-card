@@ -6,7 +6,7 @@
  * styl (kolory i układ typowe dla marek – bez logo) i etap (pranie, para, płukanie, wirowanie, suszenie...).
  * Obrazek zmienia się tylko przy zmianie etapu, więc animacja nie zaczyna się od nowa przy każdej aktualizacji.
  */
-const ALC_VERSION = "3.7.0";
+const ALC_VERSION = "3.7.1";
 
 /* ============================== TEKSTY ============================== */
 const ALC_T = {
